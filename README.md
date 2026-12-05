@@ -1,47 +1,63 @@
 # DorkForge
 
-DorkForge is a free, browser-based review of an organization's published policies, guides and notices. This first local review release contains 25 search dorks in six categories. Search links open in Google, Bing or DuckDuckGo. The reviewer decides whether an item needs attention.
+DorkForge is a free, manual review of public documents indexed on a domain you own or have permission to review. The library has **25 search dorks in six categories**. It shows the exact domain-scoped query, how to decide whether a result needs attention, and what to fix.
+
+![Demo of loading an example domain, filtering to one dork, and recording a clean result](docs/demo.gif)
 
 ## Run locally
 
-Use Node 26 and npm. Run `npm ci` to install the locked dependencies, then `npm run dev` to start Astro. Open the local address Astro prints.
+Use Node 26 and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the localhost address printed by Astro. For a production build on localhost, run `npm run build` followed by `npm run preview`.
 
 ## Review a domain
 
-Enter a domain or URL. Filter by category, risk or keywords, then open one search at a time. Each row shows the domain-scoped query exactly as sent to the selected provider. Exact phrases and PDF filters are set per dork. A search result by itself is never scored as a finding. Preview or copy the exact query, try alternate wording when needed, and select PDF only to look for published documents. Mark each item clean, found, or no relevant result. An unresolved search does not count toward the grade. Re-entering the same domain restores progress on the same browser origin. Ctrl+K focuses the domain field, / focuses the filter, and N opens the next unchecked search.
+1. Enter a domain or URL and select **Load dorks**. Filter by risk, category, or keywords. Press `/` to focus the filter.
+2. Open a query in Google. You can switch to Bing or DuckDuckGo, copy the query, or refine the topic in the query builder. Opening a link sends the query to that provider.
+3. Mark a check clean, found, or unsure after reading the evidence. A result can be an appropriate public document. Consider its content, date, and audience before marking an issue.
+4. Add optional notes or evidence. Download Markdown, print to PDF, or export a domain-free score card. Use **Save review file** and **Load review file** to resume later.
 
-The review sidebar separates assessed checks, issues, inconclusive searches, and unchecked items. Use **Review status** to narrow the checklist. Markdown and print/PDF exports include the full checklist, notes and evidence, with recorded issues first. The PNG card shows a grade and review coverage without a domain. Grades are provisional until the checklist is complete. Each marked finding subtracts 12, 6, 3 or 1 points for critical, high, medium or low severity. Each category can subtract at most 25. Grades A, B, C and D begin at 90, 75, 60 and 40. Lower scores receive F.
+The grade describes findings recorded so far. It stays provisional until all checks are assessed. A finding deducts 12, 6, 3, or 1 points for critical, high, medium, or low impact, up to 25 points per category. Grade thresholds are A at 90, B at 75, C at 60, and D at 40. Scores below 40 receive F.
 
-## Privacy and limitations
+## Architecture
 
-The app hashes the normalized domain to partition local browser storage. Hashes are identifiers, not encryption. Notes stay in local storage until browser site data is cleared. Evidence links are saved only when you choose **Save evidence**, and must point at the review domain or one of its subdomains. Use a public URL because Markdown and PDF reports include it. Opening a search sends the query to the selected provider. Results and index coverage vary. This release contains no backend and performs no live checks.
+```mermaid
+flowchart LR
+    A[Curated library] --> B[Static Astro pages]
+    C[Core query and scoring rules] --> B
+    B --> D[Review in browser memory]
+    D -->|User opens a link| E[Search provider]
+    D -->|User explicitly saves| F[Review file or report]
+    G[Standalone URL form] -->|Local dev or preview only| H[Loopback Node checker]
+    H -->|HTTP status check| I[Submitted public URL]
+```
 
-## URL availability check
+## Privacy and limits
 
-Open **Check a URL** and paste a full public HTTP or HTTPS address. The checker runs on paste, when you finish entering the address and leave the field, or when you select **Check URL**. It checks one URL at a time without opening a new tab. A successful HTTP response confirms reachability, while 404 and 410 report an unavailable page. Access restrictions, DNS errors and timeouts have separate outcomes.
+Search scopes and review state live in browser memory. Reloading clears the current review. Evidence URLs and free-form notes can appear in files you choose to save. Review those files before sharing them. The app sends search queries only when you open a provider link.
 
-The endpoint is available from the local dev server and preview command on localhost. This feature needs the Node process running and does not run from a static-only deployment. The checker uses public IPv4, standard HTTP/HTTPS ports, a short timeout and at most two redirects. It reads response status and headers only.
+Search indexes vary and may omit relevant pages. A zero-result search is inconclusive. The shipped rows review public documentation, so they carry no OWASP/CWE exposure classification. The library records a syntax review separately from live result relevance, which remains unverified.
 
-## Google query builder
+The existing **Check a URL** form is separate from the review. It uses the loopback Node process in dev or preview to check one public URL and report the HTTP status. It can contact that URL and follow up to two redirects. Static hosting has no checker endpoint.
 
-Choose a public-document topic and a domain. The preview updates as you change the wording, PDF filter, excluded words or date range. Use **Run on Google** to open the exact query shown, or copy it. From any check, expand its details and choose **Refine in query builder** to start with that topic and domain.
+## Verify a release
 
-## Search preview
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+node scripts/check-release.mjs
+npm audit --audit-level=high
+npx playwright install chromium
+npm run e2e
+```
 
-The workflow section plays a silent loop that illustrates a domain-scoped search for public documentation. **Pause motion** stops the clip and the background effects. The poster is visible when reduced motion is enabled or the clip is unavailable. The review score updates in the review workspace.
+Set `PW_CHANNEL=msedge` to use installed Microsoft Edge for the browser suite. The quality workflow also runs Lighthouse against the local homepage and the static search reference. The [launch checklist](docs/DEPLOYMENT-CHECKLIST.md) covers host headers and the canonical HTTPS origin.
 
-Regenerate the original clip and poster with `python scripts/render-search-preview.py` using Pillow and FFmpeg. These tools are only needed to render the assets. The site build uses the included assets.
-
-## Project research
-
-See [search design research](docs/SEARCH-RESEARCH.md) for the GitHub projects and provider documentation behind the search workflow.
-
-## Development
-
-- `packages/dorks` holds the review library.
-- `packages/core` handles normalization, validation, link construction and scoring.
-- `apps/web` contains the static Astro interface.
-- `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` check the code and produce the site in `dist`.
-- `npx playwright install chromium`, then `npm run e2e`, runs the browser workflow. To use installed Microsoft Edge in PowerShell, set `$env:PW_CHANNEL='msedge'` first.
-
-The Phase 1 build brief calls for design approval at the running-site checkpoint before expanding the library or deploying. The supplied HTML demo guided the design. The separately referenced UI.md and HUD PNG were unavailable.
+See the [audit](docs/AUDIT.md), [approved plan](docs/PLAN.md), [results](docs/RESULTS.md), [source verification](docs/VERIFY.md), and [changelog](docs/CHANGELOG.md).

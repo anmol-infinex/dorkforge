@@ -1,6 +1,6 @@
 # Improvement plan · agent/improve-1
 
-**Awaiting “go.”** This plan comes from the [audit](AUDIT.md). No Phase 3 work has started. The folder had no Git history. After approval, establish a baseline commit on the requested branch, then make small, tested commits.
+**Approved 5 December 2026.** This plan comes from the [audit](AUDIT.md). The folder had no Git history. Commit 7c23511 records the audited baseline.
 
 1. **Make findings defensible.** Add a typed row contract and tests over the full 25-row library, including normalized query, Google link, remediation, and metadata. Add operator and quotation checks, canonical duplicate detection, and a sourced verification field that can say “Unverified.” Require a justified OWASP/CWE pair for an exposure finding. Keep public-document checks visibly separate when those mappings do not apply. Add documented copyable fixes only where applicable. Make partial grade coverage explicit.
 2. **Fix privacy and align the UI with the demo.** Remove searched domains from the activity log and default persistence. Keep scoped review state in memory and retain intentional evidence and report export. Preserve legacy browser data pending a documented migration decision. Bring the header, domain entry and builder into the library’s blue/green design, then tighten the mobile path to the first query. Add a keyboard-only regression test.
