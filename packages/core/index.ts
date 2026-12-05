@@ -154,25 +154,91 @@ export function buildPublicGoogleSearch(
   return buildSearch(domain, 'Google', keywords, filters.format);
 }
 
+const supportedOperators = new Set(['site', 'filetype']);
+const retiredOperators = new Set(['cache', 'link', 'info', 'related']);
+
+export function assertReviewQuery(query: string, scope: string) {
+  if ((query.match(/"/g) ?? []).length % 2 || /""|“|”|\\/u.test(query)) {
+    throw Error('Invalid query quoting');
+  }
+  for (const [, name] of query.matchAll(/(?:^|\s)([a-z]+):/gi)) {
+    if (retiredOperators.has(name.toLowerCase()))
+      throw Error('Retired operator ' + name);
+    if (!supportedOperators.has(name.toLowerCase()))
+      throw Error('Unsupported operator ' + name);
+  }
+  if (
+    !query.startsWith('site:' + scope + ' ') ||
+    (query.match(/(?:^|\s)site:/gi) ?? []).length !== 1 ||
+    /(?:^|\s)filetype:(?!pdf$)/i.test(query)
+  ) {
+    throw Error('Invalid domain scope or file type');
+  }
+}
+
 export function validate(items: Review[]) {
-  const ids = new Set<string>(),
-    phrases = new Set<string>();
+  const ids = new Set<string>();
+  const queries = new Set<string>();
+  const scope = 'example.com';
   for (const item of items) {
     if (
       ids.has(item.id) ||
-      [item.phrase, item.alternate].some(
-        (term) =>
-          !/^[a-z0-9]+(?:[ -][a-z0-9]+)*$/i.test(term) ||
-          phrases.has(term.toLowerCase()),
-      ) ||
-      item.phrase.toLowerCase() === item.alternate.toLowerCase() ||
+      !/^[A-Z]{3}-\d{3}$/.test(item.id) ||
+      !item.title.trim() ||
       !item.why.trim() ||
-      !item.fix.trim()
-    )
+      !item.fix.trim() ||
+      ![item.phrase, item.alternate].every((term) =>
+        /^[a-z0-9]+(?:[ -][a-z0-9]+)*$/i.test(term),
+      )
+    ) {
       throw Error('Invalid review ' + item.id);
+    }
+    const { mapping, verification } = item;
+    if (mapping?.kind === 'exposure') {
+      if (
+        !mapping.condition.trim() ||
+        !/^https:\/\/top10\.owasp\.org\//.test(mapping.owasp) ||
+        !/^https:\/\/cwe\.mitre\.org\/data\/definitions\/\d+\.html$/.test(
+          mapping.cwe,
+        )
+      ) {
+        throw Error('Unsourced exposure mapping ' + item.id);
+      }
+    } else if (mapping?.kind !== 'public-document' || !mapping.reason.trim()) {
+      throw Error('Missing mapping rationale ' + item.id);
+    }
+    if (
+      !verification ||
+      !verification.source.startsWith('https://') ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(verification.operatorReviewedOn) ||
+      (verification.lastVerified !== null &&
+        !/^\d{4}-\d{2}-\d{2}$/.test(verification.lastVerified))
+    ) {
+      throw Error('Missing query provenance ' + item.id);
+    }
     ids.add(item.id);
-    phrases.add(item.phrase.toLowerCase());
-    phrases.add(item.alternate.toLowerCase());
+    for (const alternate of [false, true]) {
+      const { query, href } = buildReviewSearch(
+        scope,
+        'Google',
+        item,
+        alternate,
+      );
+      assertReviewQuery(query, scope);
+      const canonical = query
+        .toLowerCase()
+        .replace(/"/g, '')
+        .replace(/\s+/g, ' ');
+      if (queries.has(canonical)) throw Error('Duplicate query ' + item.id);
+      const url = new URL(href);
+      if (
+        url.origin + url.pathname !== engines.Google ||
+        url.searchParams.get('q') !== query
+      ) {
+        throw Error('Invalid Google link ' + item.id);
+      }
+      queries.add(canonical);
+    }
   }
 }
 

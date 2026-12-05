@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   engines,
+  assertReviewQuery,
   normalize,
   normalizeEvidence,
   score,
@@ -184,4 +185,38 @@ it('retains public evidence on the selected host or subdomains', () => {
   ]) {
     expect(() => normalizeEvidence(url, 'example.com')).toThrow();
   }
+});
+
+it('rejects retired syntax, malformed quoting, unscoped or unsupported queries', () => {
+  for (const query of [
+    'site:example.com cache:example.com',
+    'site:example.com "annual report',
+    'site:example.com “annual report”',
+    'site:other.example.com annual report',
+    'site:example.com annual report filetype:doc',
+    'site:example.com site:other.example.com annual report',
+  ])
+    expect(() => assertReviewQuery(query, 'example.com')).toThrow();
+});
+it('rejects equivalent queries and unsourced exposure claims', () => {
+  const original = reviews[0];
+  expect(() =>
+    validate([
+      original,
+      { ...original, id: 'SAF-999', phrase: original.phrase.toUpperCase() },
+    ]),
+  ).toThrow('Duplicate query');
+  expect(() =>
+    validate([
+      {
+        ...original,
+        mapping: {
+          kind: 'exposure',
+          condition: 'Unverified claim',
+          owasp: '',
+          cwe: '',
+        },
+      },
+    ]),
+  ).toThrow('Unsourced exposure mapping');
 });

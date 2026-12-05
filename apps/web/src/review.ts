@@ -164,7 +164,7 @@ function refresh() {
   el('count-assessed').textContent = String(reviewed);
   el('mark-hint').textContent =
     reviewed || noMatches
-      ? 'Your grade reflects the issues you marked.'
+      ? 'Your grade is provisional until every dork has been assessed.'
       : 'Nothing marked yet. Open a few links and mark what you find.';
   el('grade')
     .closest('.grade-hex')
@@ -189,11 +189,46 @@ function refresh() {
     (r) => mark(r.id).status === 'unchecked' && !opened.has(r.id),
   );
 }
+function redirectExamples() {
+  const examples = element('div');
+  examples.append(
+    element('strong', 'Redirect examples'),
+    element(
+      'p',
+      'Use only when a retired public URL has an approved replacement on the same site. Replace both example paths and test a temporary redirect first.',
+    ),
+  );
+  for (const [platform, example] of [
+    ['Nginx', 'location = /old-guide.pdf { return 302 /current-guide.pdf; }'],
+    ['Apache', 'RedirectMatch 302 ^/old-guide[.]pdf$ /current-guide.pdf'],
+    [
+      'Cloudflare',
+      'Single Redirect, if URI Path equals /old-guide.pdf, static destination /current-guide.pdf, status 302.',
+    ],
+  ]) {
+    const snippet = element('code', example);
+    const copy = element('button', 'Copy ' + platform + ' example');
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(example);
+        copy.textContent = 'Copied ' + platform + ' example';
+      } catch {
+        snippet.focus();
+      }
+    };
+    snippet.tabIndex = 0;
+    examples.append(element('p', platform), snippet, copy);
+  }
+  return examples;
+}
+
 function render() {
   const box = el('checks');
   const expanded = new Set(
     Array.from(
-      box.querySelectorAll<HTMLElement>('article:has(details[open])'),
+      box.querySelectorAll<HTMLElement>(
+        'article:has(.dork-body > details[open])',
+      ),
       (article) => article.dataset.review,
     ),
   );
@@ -226,6 +261,35 @@ function render() {
       element('strong', review.title),
       element('p', review.why),
     );
+    const mapping = review.mapping;
+    const provenance = element(
+      'p',
+      'Operators reviewed ' +
+        review.verification.operatorReviewedOn +
+        ' · Result relevance: ' +
+        (review.verification.lastVerified ?? 'Unverified'),
+    );
+    details.append(
+      provenance,
+      element(
+        'p',
+        mapping.kind === 'exposure'
+          ? mapping.condition
+          : 'Public-document check · OWASP/CWE not applicable. ' +
+              mapping.reason,
+      ),
+    );
+    if (mapping.kind === 'exposure') {
+      for (const [name, url] of [
+        ['OWASP', mapping.owasp],
+        ['CWE', mapping.cwe],
+      ]) {
+        const reference = element('a', name + ' reference');
+        reference.href = url;
+        details.append(reference, ' ');
+      }
+    }
+    if (review.redirectExample) details.append(redirectExamples());
     const placement = element('div');
     placement.className = 'dork-search-action';
 

@@ -8,6 +8,15 @@ export const categories = [
 ] as const;
 type Category = (typeof categories)[number];
 export type Risk = 'critical' | 'high' | 'medium' | 'low';
+export type FrameworkMapping =
+  | { kind: 'public-document'; reason: string }
+  | { kind: 'exposure'; condition: string; owasp: string; cwe: string };
+
+export const operatorReview = {
+  date: '2026-12-05',
+  source: 'https://support.google.com/websearch/answer/2466433?hl=en',
+} as const;
+
 export interface Review {
   id: string;
   category: Category;
@@ -17,6 +26,13 @@ export interface Review {
   alternate: string;
   pdf: boolean;
   exact?: boolean;
+  mapping: FrameworkMapping;
+  verification: {
+    operatorReviewedOn: string;
+    source: string;
+    lastVerified: string | null;
+  };
+  redirectExample?: boolean;
   why: string;
   fix: string;
 }
@@ -328,5 +344,16 @@ export const reviews: Review[] = entries.map(
     why,
     fix,
     exact,
+    mapping: {
+      kind: 'public-document',
+      reason:
+        'The search finds public material. A document quality issue alone has no OWASP or CWE mapping.',
+    },
+    verification: {
+      operatorReviewedOn: operatorReview.date,
+      source: operatorReview.source,
+      lastVerified: null,
+    },
+    redirectExample: ['SAF-014', 'HLP-024'].includes(id),
   }),
 );
