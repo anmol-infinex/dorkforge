@@ -1,0 +1,129 @@
+---
+import { reviews } from '../../../../packages/dorks/library';
+---
+
+<section id="builder" aria-labelledby="builder-title">
+  <div class="library-intro">
+    <h2 id="builder-title">Google query builder</h2>
+    <p>Choose what you want to find, then add filters to narrow the results.</p>
+  </div>
+  <form id="builder-form" autocomplete="off" class="builder-workspace">
+    <div class="box builder-controls">
+      <label>
+        Domain{' '}
+        <input
+          id="builder-domain"
+          type="text"
+          inputmode="url"
+          placeholder="example.com"
+          required
+        />
+      </label>
+      <label>
+        Topic
+        <select id="builder-topic">
+          <option value="accessibility">Accessibility</option>
+          <option value="annual report">Annual reports</option>
+          <option value="academic calendar">Academic calendars</option>
+          <option value="press release">Press releases</option>
+          <option value="public procurement notice">Procurement notices</option>
+          <option value="privacy policy">Privacy policies</option>
+          <optgroup label="From the review library">
+            {reviews.map((review) => (
+              <option value={review.id}>{review.title}</option>
+            ))}
+          </optgroup>
+        </select>
+      </label>
+      <label id="builder-wording-label" hidden>
+        Wording
+        <select id="builder-wording" aria-label="Wording">
+          <option value="primary">Primary wording</option>
+          <option value="alternate">Alternate wording</option>
+        </select>
+      </label>
+      <label>
+        Additional words{' '}
+        <input
+          id="builder-terms"
+          placeholder="e.g. student support"
+          maxlength="80"
+        />
+      </label>
+      <label>
+        Exclude words{' '}
+        <input
+          id="builder-exclude"
+          placeholder="e.g. draft syllabus"
+          maxlength="80"
+        />
+      </label>
+      <label>
+        File type
+        <select id="builder-format">
+          <option value="any">Any format</option>
+          <option value="pdf">PDF</option>
+        </select>
+      </label>
+      <label class="builder-checkbox">
+        <input id="builder-exact" type="checkbox" /> Match topic wording exactly
+      </label>
+      <details class="builder-dates">
+        <summary>Date range</summary>
+        <div>
+          <label>
+            Updated after <input id="builder-after" type="date" />
+          </label>
+          <label>
+            Updated before <input id="builder-before" type="date" />
+          </label>
+        </div>
+      </details>
+    </div>
+    <div class="box builder-result">
+      <div class="bh">Query preview</div>
+      <div class="builder-result-body">
+        <code id="builder-preview">Enter a domain to preview the query.</code>
+        <p id="builder-feedback" aria-live="polite"></p>
+        <div class="builder-actions">
+          <a
+            id="builder-open"
+            class="builder-open"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+          >
+            Run on Google ↗
+          </a>
+          <button id="builder-copy" type="button" disabled>
+            Copy query
+          </button>
+          <button id="builder-reset" type="button">
+            Reset filters
+          </button>
+        </div>
+        <a
+          class="builder-reference"
+          id="builder-broad"
+          target="_blank"
+          rel="noopener noreferrer"
+          hidden
+        >
+          Search without extra filters ↗
+        </a>
+        <p class="builder-tip">
+          Start broad if results are sparse. Use exact wording only when you
+          know the text appears on the page.
+        </p>
+        <a
+          class="builder-reference"
+          href="https://support.google.com/websearch/answer/2466433?hl=en"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google’s operator reference ↗
+        </a>
+      </div>
+    </div>
+  </form>
+</section>

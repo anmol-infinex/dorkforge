@@ -1,0 +1,153 @@
+---
+import ReviewLibrary from '../components/ReviewLibrary.astro';
+import Briefing from '../components/Briefing.astro';
+import Workflow from '../components/Workflow.astro';
+import SearchBuilder from '../components/SearchBuilder.astro';
+import UrlCheck from '../components/UrlCheck.astro';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/app.css';
+import '../styles/foreshore.css';
+---
+
+<!doctype html>
+<html lang="en" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Review what search engines index about your domain, track issues and export a private checklist."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>DorkForge · Public footprint review</title>
+  </head>
+  <body>
+    <div class="w">
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="logo" href="/">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="var(--bl)"
+            stroke-width="1.8"
+          >
+            <path d="M12 2l8.5 5v10L12 22l-8.5-5V7z" />
+            <path d="M12 8l4 2.3v4.4L12 17l-4-2.3v-4.4z" stroke="var(--gr)" />
+          </svg>
+          <span>
+            Dork<b>Forge</b>
+            <small>Public footprint review</small>
+          </span>
+        </a>
+        <div class="nav-links">
+          <a href="#builder">Query builder</a>
+          <a href="#library">Review library</a>
+          <a href="#guide">How it works</a>
+        </div>
+        <a class="nav-cta" href="#domain">
+          Start a review <span aria-hidden="true">↗</span>
+        </a>
+        <button id="theme" type="button">
+          Light theme
+        </button>
+      </nav>
+      <aside class="scroll-dots" aria-label="Jump to section">
+        <a href="#hero-scene" aria-label="Home" aria-current="location"></a>
+        <a href="#briefing" aria-label="Review scope"></a>
+        <a href="#verdicts" aria-label="Review outcomes"></a>
+        <a href="#builder" aria-label="Query builder section"></a>
+        <a href="#library" aria-label="Review library section"></a>
+        <a href="#guide" aria-label="Review workflow"></a>
+      </aside>
+      <main>
+        <section class="hero" id="hero-scene" aria-labelledby="hero-title">
+          <div class="hero-backdrop" id="hud-backdrop" aria-hidden="true">
+            <div class="hero-backdrop-plane">
+              <img
+                src="/assets/hud-backdrop.jpg"
+                width="1680"
+                height="1050"
+                alt=""
+                fetchpriority="high"
+              />
+            </div>
+          </div>
+          <canvas
+            class="hero-shader"
+            id="hero-shader"
+            aria-hidden="true"
+          ></canvas>
+          <div class="hero-copy">
+            <p class="eyebrow">
+              <span></span> Public footprint review
+            </p>
+            <h1 id="hero-title">
+              See what’s <em>public.</em>
+            </h1>
+            <p class="sub">
+              Find indexed pages on your domain.
+              <br class="desktop-break" /> Turn useful results into{' '}
+              <strong>documented findings.</strong>
+            </p>
+            <form id="domain-form" class="cmd" autocomplete="off">
+              <input
+                id="domain"
+                placeholder="yourdomain.com"
+                aria-label="Domain to review"
+                inputmode="url"
+                required
+                spellcheck="false"
+                autocapitalize="off"
+                aria-describedby="hint"
+              />
+              <button type="submit">
+                Start review <span aria-hidden="true">↗</span>
+              </button>
+            </form>
+            <p id="hint" role="status">
+              Enter a domain you own or have permission to review.
+            </p>
+          </div>
+          <div class="hero-utilities">
+            <a class="hero-secondary" href="#builder">
+              Build a query <span aria-hidden="true">↗</span>
+            </a>
+            <a class="hero-secondary" href="#url-check">
+              Check a URL <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <button id="motion" type="button" hidden aria-pressed="false">
+            Pause motion
+          </button>
+        </section>
+
+        <Briefing />
+        <SearchBuilder />
+        <UrlCheck />
+        <ReviewLibrary />
+        <Workflow />
+      </main>
+      <section id="report"></section>
+      <footer class="site-footer">
+        <div>
+          <b>DorkForge</b>
+          <p>Built by Anmol · MIT license</p>
+        </div>
+        <div class="footer-links">
+          <a href="#builder">Query builder</a>
+          <a href="#library">Review library</a>
+          <a href="#guide">How it works</a>
+        </div>
+        <div class="footer-credit">
+          <em>Foreshore design direction</em>
+          <a href="#top">Back to top ↑</a>
+        </div>
+      </footer>
+    </div>
+    <script>
+      import '../review';
+      import '../foreshore-motion';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,77 @@
+---
+import SearchPreview from './SearchPreview.astro';
+const steps = [
+  ['01', '◎', 'Scope', 'Enter a domain'],
+  ['02', '▤', 'Plan', 'Choose a check'],
+  ['03', '⌘', 'Refine', 'Tune the query'],
+  ['04', '↗', 'Search', 'Open results'],
+  ['05', '◉', 'Verify', 'Read the page'],
+  ['06', '◇', 'Decide', 'Mark a verdict'],
+  ['07', '⊕', 'Document', 'Save evidence'],
+  ['08', '↓', 'Share', 'Export the review'],
+];
+const tools = [
+  ['⌕', 'Query builder', 'Tune keywords, format, and date range.', '#builder'],
+  [
+    '≡',
+    'Review library',
+    'Filter checks by category, risk, or verdict.',
+    '#library',
+  ],
+  [
+    '⟳',
+    'Review progress',
+    'See how much of the checklist you’ve assessed.',
+    '#coverage-title',
+  ],
+  ['◇', 'Evidence links', 'Attach a public source URL to a check.', '#checks'],
+  ['↓', 'Exports', 'Take notes and findings into a report.', '#review-actions'],
+];
+---
+
+<section class="foreshore-section" id="guide" aria-labelledby="guide-title">
+  <div class="section-intro">
+    <div>
+      <p class="technical-label">Review workflow</p>
+      <h2 id="guide-title">How it works</h2>
+    </div>
+    <p>
+      Build the search, read the source, and capture what you can verify. Notes
+      and findings stay in this browser until you export them.
+    </p>
+  </div>
+  <ol class="pipeline" aria-label="Review steps">
+    {steps.map(([number, icon, stage, name]) => (
+      <li class="foreshore-glass">
+        <span aria-hidden="true">{icon}</span>
+        <small>
+          {number} · {stage}
+        </small>
+        <strong>{name}</strong>
+      </li>
+    ))}
+  </ol>
+  <div class="workflow-detail">
+    <div class="workflow-explainer">
+      <h3>From query to evidence.</h3>
+      <p>
+        The search preview shows an example query. In a real review, open a
+        result, confirm it answers the check, and save the URL. The exposure
+        grade updates based on the issues you record.
+      </p>
+      <a class="foreshore-link" href="#builder">
+        Open the query builder ↗
+      </a>
+    </div>
+    <SearchPreview />
+  </div>
+  <div class="specialists" aria-label="Review tools">
+    {tools.map(([icon, name, description, href]) => (
+      <a class="foreshore-glass specialist" href={href}>
+        <span aria-hidden="true">{icon}</span>
+        <strong>{name}</strong>
+        <small>{description}</small>
+      </a>
+    ))}
+  </div>
+</section>

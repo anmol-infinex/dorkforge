@@ -1,0 +1,29 @@
+---
+import '../styles/url-check.css';
+---
+
+<section id="url-check" aria-labelledby="url-check-title">
+  <div class="url-check-heading">
+    <h2 id="url-check-title">Check a URL</h2>
+    <p>Paste a public page URL to check whether it’s reachable.</p>
+  </div>
+  <form id="url-check-form" autocomplete="off">
+    <label for="url-check-input">Page URL</label>
+    <div class="url-check-controls">
+      <input
+        id="url-check-input"
+        type="url"
+        inputmode="url"
+        spellcheck="false"
+        placeholder="https://example.com/page"
+        required
+      />
+      <button type="submit">Check URL</button>
+    </div>
+    <div id="url-check-result" role="status" aria-live="polite" hidden></div>
+  </form>
+</section>
+
+<script>
+  import '../url-check';
+</script>

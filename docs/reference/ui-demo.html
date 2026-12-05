@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DorkForge — See what Google already knows about your site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060b14;--p:#0a1220;--p2:#0f1b30;--ln:#15294a;--lh:#2a5aa6;--bl:#3b8cff;--bls:#8db8ff;--gr:#34e39a;--grd:#1fa86f;
+--tx:#dbe6f5;--t1:#9db0cc;--t2:#6e84a6;--crit:#ff4d5e;--high:#ff8f2e;--med:#f2c94c;--low:#59b0ff;
+--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--ui:Inter,system-ui,sans-serif;--disp:"Bricolage Grotesque",Inter,system-ui,sans-serif;color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f5fb;--p:#fff;--p2:#e7eef9;--ln:#c5d4ea;--lh:#4a78c4;--bl:#1d63e0;--bls:#2f5fb3;--gr:#0c9a5f;--grd:#0c9a5f;--tx:#0b1a30;--t1:#3b5278;--t2:#5f7699;color-scheme:light}#city{display:none}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 var(--ui);min-height:100vh;overflow-x:hidden;
+background-image:radial-gradient(ellipse 70% 60% at 78% 20%,rgba(59,140,255,.13),transparent 65%),radial-gradient(ellipse 50% 40% at 10% 100%,rgba(52,227,154,.07),transparent 70%)}
+#city{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.45}
+.w{position:relative;max-width:1240px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;gap:26px;padding:18px 0;border-bottom:1px solid var(--ln)}
+.logo{display:flex;align-items:center;gap:10px;font:700 20px var(--disp);letter-spacing:-.01em;color:var(--tx);text-decoration:none}
+.logo svg{width:24px;height:24px}.logo b{color:var(--gr);font-weight:700}
+nav a.l{color:var(--t1);text-decoration:none;font-size:14px}nav a.l:hover{color:var(--tx)}nav .sp{flex:1}
+.pill{font:500 11.5px var(--mono);color:var(--gr);border:1px solid var(--grd);padding:3px 9px;border-radius:3px}
+.hero{display:grid;grid-template-columns:1.02fr .98fr;gap:30px;align-items:center;padding:46px 0 24px}
+.eb{font:500 11.5px var(--mono);letter-spacing:.1em;color:var(--bls);text-transform:uppercase;margin:0 0 14px}
+h1{font:700 clamp(34px,4.7vw,58px)/1.03 var(--disp);letter-spacing:-.025em;margin:0 0 18px}
+h1 u{text-decoration:underline wavy var(--gr);text-decoration-thickness:2px;text-underline-offset:7px}
+.sub{color:var(--t1);max-width:50ch;margin:0 0 26px;font-size:16px}
+.cmd{display:flex;align-items:center;gap:10px;border:1px solid var(--lh);background:var(--p);padding:6px 6px 6px 16px;border-radius:4px;max-width:540px}
+.cmd:focus-within{border-color:var(--bl);box-shadow:0 0 0 3px rgba(59,140,255,.22)}
+.cmd>span{color:var(--gr);font:700 16px var(--mono)}
+.cmd input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--tx);font:500 16px var(--mono);caret-color:var(--gr)}
+.cmd input::placeholder{color:var(--t2)}
+.cmd button{border:0;background:var(--gr);color:#031a10;font:600 14px var(--ui);padding:11px 18px;cursor:pointer;border-radius:3px}
+.cmd button:hover{filter:brightness(1.08)}.cmd button:disabled{opacity:.55;cursor:wait}
+.cmd button:focus-visible,.hex:focus-visible{outline:2px solid var(--bl);outline-offset:2px}
+#hint{font-size:13px;color:var(--t2);margin:10px 2px 0;min-height:1.5em}#hint.err{color:var(--crit)}
+.anno{display:flex;align-items:flex-start;gap:6px;margin:2px 0 0 22px;color:var(--bls);font:600 21px/1 Caveat,cursive;transform:rotate(-2deg)}
+.anno svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;margin-top:-4px}
+.facts{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:9px;color:var(--t1);font-size:14.5px}
+.facts li{display:flex;gap:11px}.facts li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;background:var(--bl)}
+.facts b{color:var(--tx);font-weight:500}
+.hud{perspective:1200px}.plane{transform-style:preserve-3d;transform:rotateX(var(--rx,34deg)) rotateZ(var(--rz,0deg));transition:transform .2s ease-out}
+svg.h{display:block;width:100%;height:auto;overflow:visible}
+.rot{transform-origin:400px 400px;animation:spin var(--d,60s) linear infinite}.rev{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hex{color:var(--lh);cursor:default}.hex polygon{fill:currentColor;fill-opacity:.07;stroke:currentColor;stroke-width:1.3;transition:fill-opacity .3s,color .3s}
+.hex text{fill:var(--t1);font:500 8px var(--mono);text-anchor:middle}.hex .ix{fill:var(--t2);font-size:7px}
+.hex.on{color:var(--bl)}.hex.on polygon{fill-opacity:.3}.hex.done polygon{fill-opacity:.2}
+#sweep{display:none;transform-origin:400px 400px;animation:spin 2.4s linear infinite}.scanning #sweep{display:block}
+#grade{fill:var(--gr);font:700 58px var(--disp);text-anchor:middle}.core text.s{fill:var(--t2);font:500 9px var(--mono);text-anchor:middle;letter-spacing:.14em}
+.cap{text-align:center;font:500 12px var(--mono);color:var(--t2);margin-top:2px}.cap b{color:var(--bls);font-weight:500}
+.run{display:grid;grid-template-columns:340px 1fr;gap:18px;margin:14px 0 0;align-items:start}
+.box{border:1px solid var(--ln);background:var(--p);border-radius:4px}
+.bh{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--ln);font:500 11.5px var(--mono);color:var(--t2)}
+#log{font:12px/1.5 var(--mono);color:var(--t1);height:210px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 14px;gap:2px}
+#log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:in .25s ease-out}#log time{color:var(--t2);margin-right:9px}
+#log .c{color:var(--crit)}#log .h{color:var(--high)}#log .g{color:var(--gr)}
+@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:700px;font-size:13px}
+th{color:var(--t2);font:500 11px var(--mono);letter-spacing:.08em;text-align:left;padding:9px 14px;border-bottom:1px solid var(--ln);text-transform:uppercase}
+td{padding:10px 14px;border-bottom:1px solid var(--ln);vertical-align:top}tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--p2)}
+td.m{font:12px var(--mono);color:var(--bls);white-space:nowrap}td.f{color:var(--t1);min-width:220px}
+td.rk{font:700 11px var(--mono);letter-spacing:.06em;border-left:3px solid var(--c);color:var(--c)}
+.st{display:inline-flex;align-items:center;gap:7px;font:500 12px var(--mono);white-space:nowrap}.st svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
+.st.live{color:var(--gr)}.st.dead{color:var(--crit)}.st.blk{color:var(--med)}.st.chk{color:var(--t2)}.st.chk svg{animation:spin .8s linear infinite}
+.empty{padding:34px 20px;color:var(--t2);font-size:14px;text-align:center}
+.note{color:var(--t2);font-size:12.5px;margin:10px 2px 0}
+footer{margin-top:44px;padding:20px 0 30px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--t2);font-size:13px}footer b{color:var(--t1);font-weight:500}
+@media (max-width:980px){.hero{grid-template-columns:1fr;padding-top:30px}.run{grid-template-columns:1fr}.hud{max-width:560px;margin:0 auto}nav .l{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="city" aria-hidden="true"></canvas>
+<div class="w">
+<nav>
+<a class="logo" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="#3b8cff" stroke-width="1.8"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/><path d="M12 8l4 2.3v4.4L12 17l-4-2.3v-4.4z" stroke="#34e39a"/></svg>Dork<b>Forge</b></a>
+<a class="l" href="#">Dork library</a><a class="l" href="#">Guides</a><a class="l" href="#">How it works</a><span class="sp"></span><span class="pill">open source · MIT</span>
+</nav>
+
+<main id="stage">
+<section class="hero">
+<div>
+<p class="eb">Free · no signup · your domain is never stored</p>
+<h1>See what Google <u>already knows</u> about your site.</h1>
+<p class="sub">Type a domain you own. DorkForge builds the same search queries attackers use for recon, runs them, and checks which results are actually live, so you fix real problems first.</p>
+<form id="f" class="cmd" autocomplete="off"><span>&gt;</span><input id="t" placeholder="yourdomain.com" aria-label="Domain to check" spellcheck="false" autocapitalize="off"><button id="go" type="submit">Check my site</button></form>
+<div class="anno"><svg viewBox="0 0 34 34"><path d="M8 30c-3-8 2-16 12-20M14 8l7 2-3 7"/></svg><span>start here, any domain you own</span></div>
+<p id="hint">Demo mode: results below are sample data.</p>
+<ul class="facts">
+<li><span><b>1000+ risk-ranked dorks</b> in 12 categories, including exposed AI keys and open LLM dashboards.</span></li>
+<li><span><b>Live check on every result.</b> A green tick means the page loads. A red cross means it’s gone.</span></li>
+<li><span><b>Fixes in plain English,</b> not just a list of scary findings.</span></li>
+</ul>
+</div>
+<div>
+<div class="hud"><div class="plane" id="plane">
+<svg class="h" id="svg" viewBox="0 0 800 800" role="img" aria-label="Twelve category nodes around a central exposure score"><title>Exposure overview</title>
+<defs><linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b8cff" stop-opacity="0"/><stop offset="1" stop-color="#3b8cff" stop-opacity=".4"/></linearGradient></defs>
+<g id="rings"></g><g id="spokes" stroke="var(--ln)" stroke-width="1"></g>
+<path id="sweep" d="M400 400 L400 70 A330 330 0 0 1 603 140 Z" fill="url(#sw)" transform="rotate(-20 400 400)"/>
+<g id="hexes"></g>
+<g class="core"><polygon id="core" points="" fill="rgba(59,140,255,.07)" stroke="var(--bl)" stroke-width="1.5"/>
+<text class="s" x="400" y="360">EXPOSURE</text><text id="grade" x="400" y="418">–</text><text class="s" id="score" x="400" y="446">no scan yet</text></g>
+</svg></div></div>
+<p class="cap" id="cap">12 categories · <b>idle</b></p>
+</div>
+</section>
+
+<section class="run">
+<div class="box"><div class="bh"><span>scan.log</span><span id="tg">–</span></div><div id="log" aria-live="polite"></div></div>
+<div class="box"><div class="bh"><span>findings</span><span>sample data</span></div>
+<div class="tw"><table><thead><tr><th>ID</th><th>Risk</th><th>Query</th><th>Live check</th><th>What to do</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="empty">Nothing yet. Enter a domain above and hit “Check my site”.</td></tr></tbody></table></div></div>
+</section>
+<p class="note">Heads up: Google sometimes shows a CAPTCHA when you open a query yourself. That’s Google, not us. In demo mode nothing is sent anywhere.</p>
+</main>
+
+<footer><span><b>Built by Anmol</b>, a cybersecurity student, as an open-source project.</span><span>Only use on domains you own or have written permission to test.</span><span>Report abuse</span><span>Not affiliated with Google.</span></footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const cats=['SECRETS','AI / LLM','BACKUPS','ADMIN','DIRECTORY','DOCUMENTS','VCS','DEBUG','DEVOPS','CLOUD','3RD-PARTY','DEVICES'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hexPts=(cx,cy,r)=>[...Array(6)].map((_,i)=>{const a=Math.PI/180*(60*i-90);return(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}).join(' ');
+let tk='';for(let i=0;i<120;i++){const a=Math.PI/60*i,r2=i%10?358:370;tk+=`M${(400+350*Math.cos(a)).toFixed(1)} ${(400+350*Math.sin(a)).toFixed(1)}L${(400+r2*Math.cos(a)).toFixed(1)} ${(400+r2*Math.sin(a)).toFixed(1)}`}
+$('#rings').innerHTML=`<g class="rot" style="--d:140s"><circle cx="400" cy="400" r="350" fill="none" stroke="var(--ln)"/><path d="${tk}" stroke="var(--lh)" stroke-width="1" fill="none"/></g>
+<g class="rot rev" style="--d:90s"><circle cx="400" cy="400" r="328" fill="none" stroke="var(--lh)" stroke-dasharray="2 9"/><circle cx="400" cy="400" r="318" fill="none" stroke="var(--bl)" stroke-width="2" stroke-dasharray="260 1740" opacity=".75"/></g>
+<circle cx="400" cy="400" r="250" fill="none" stroke="var(--ln)"/>
+<g class="rot" style="--d:70s"><circle cx="400" cy="400" r="150" fill="none" stroke="var(--lh)" stroke-dasharray="60 30 6 30"/></g>`;
+$('#core').setAttribute('points',hexPts(400,400,82));
+let sp='',hx='';
+cats.forEach((n,i)=>{const a=Math.PI/180*(i*30-90),cx=400+270*Math.cos(a),cy=400+270*Math.sin(a);
+sp+=`<line x1="${(400+130*Math.cos(a)).toFixed(1)}" y1="${(400+130*Math.sin(a)).toFixed(1)}" x2="${(400+232*Math.cos(a)).toFixed(1)}" y2="${(400+232*Math.sin(a)).toFixed(1)}"/>`;
+hx+=`<g class="hex" role="img" aria-label="${n} category"><polygon points="${hexPts(cx,cy,40)}"/><text class="ix" x="${cx.toFixed(1)}" y="${(cy-8).toFixed(1)}">${String(i+1).padStart(2,'0')}</text><text x="${cx.toFixed(1)}" y="${(cy+8).toFixed(1)}">${n}</text></g>`});
+$('#spokes').innerHTML=sp;$('#hexes').innerHTML=hx;
+const pad=n=>String(n).padStart(2,'0');
+const log=(t,c)=>{const l=$('#log'),d=document.createElement('div'),n=new Date(),tm=document.createElement('time');if(c)d.className=c;
+tm.textContent=pad(n.getHours())+':'+pad(n.getMinutes())+':'+pad(n.getSeconds());d.append(tm,t);l.append(d);while(l.children.length>10)l.firstChild.remove()};
+['ready · 1000 dorks loaded','ready · waiting for a domain'].forEach(t=>log(t));
+if(!reduce&&matchMedia('(pointer:fine)').matches){let raf=0;addEventListener('pointermove',e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const x=(e.clientX/innerWidth-.5)*10,y=(e.clientY/innerHeight-.5)*10;const p=$('#plane').style;p.setProperty('--rx',(34+y)+'deg');p.setProperty('--rz',x+'deg')})},{passive:true})}
+function city(){const c=$('#city'),w=c.width=innerWidth,h=c.height=innerHeight,g=c.getContext('2d');g.clearRect(0,0,w,h);
+let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+for(let k=0;k<8;k++){const cx=r()*w,cy=h*(.6+r()*.38);for(let i=0;i<44;i++){const a=r()*6.28,d=Math.pow(r(),2)*90,warm=r()<.25;g.fillStyle=`rgba(${warm?'255,200,120':'160,200,255'},${.12+r()*.45})`;g.fillRect(cx+Math.cos(a)*d*1.6,cy+Math.sin(a)*d*.6,1.4,1.4)}}}
+city();let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(city,200)});
+const seedOf=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const RK={crit:['CRITICAL','var(--crit)',9],high:['HIGH','var(--high)',5],med:['MEDIUM','var(--med)',2.5],low:['LOW','var(--low)',1],ok:['CLEAN','var(--gr)',0]};
+const icon={live:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M4.5 8.3l2.4 2.4 4.6-5"/></svg>',dead:'<svg viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="13" height="13" rx="1"/><path d="M5 5l6 6M11 5l-6 6"/></svg>',blk:'<svg viewBox="0 0 16 16"><path d="M8 1.8l6.5 11.7h-13z"/><path d="M8 6.5v3.2M8 11.6v.4"/></svg>',chk:'<svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 1 0 6 6"/></svg>'};
+const lab={live:'live',dead:'gone',blk:'blocked',chk:'checking'};
+const D=[['SEC-014','crit','site:{d} ext:env "DB_PASSWORD"','Move secrets out of the web root and rotate any password that was exposed.'],
+['VCS-004','crit','site:{d} inurl:".git" intitle:"index of"','Block /.git in your web server config and remove it from the deployed folder.'],
+['BAK-007','high','site:{d} ext:sql "INSERT INTO"','Delete database dumps from public folders. Keep backups off the web server.'],
+['AIL-003','high','site:{d} intitle:"Open WebUI"','Put AI dashboards behind a login or VPN. Never expose them to the open internet.'],
+['ADM-002','med','site:{d} inurl:admin intitle:login','Limit admin pages by IP and turn on two-factor login.'],
+['DIR-001','med','site:{d} intitle:"index of" "parent directory"','Turn off directory listing (Options -Indexes on Apache, autoindex off on Nginx).']];
+let busy=false;
+const status=(el,k)=>{el.className='st '+k;el.innerHTML=icon[k]+'<span>'+lab[k]+'</span>'};
+$('#f').addEventListener('submit',e=>{e.preventDefault();if(busy)return;
+const raw=$('#t').value.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').split(/[\/?#:]/)[0],hint=$('#hint');
+if(!/^(?!-)([a-z0-9-]{1,63}\.)+[a-z]{2,}$/.test(raw)||/^\d+(\.\d+){3}$/.test(raw)){hint.className='err';hint.textContent='That doesn’t look like a public domain. Try something like example.com (no IP addresses).';return}
+hint.className='';hint.textContent='Checking '+raw+' · demo data';busy=true;$('#go').disabled=true;
+const R=rng(seedOf(raw)%2147483646+1);document.body.classList.add('scanning');
+$('#tg').textContent=raw;$('#cap').innerHTML='12 categories · <b>scanning</b>';
+const hexes=[...document.querySelectorAll('.hex')],out=[];
+hexes.forEach(h=>{h.classList.remove('on','done');h.style.color=''});
+$('#grade').textContent='…';$('#score').textContent='scanning';$('#grade').style.fill='var(--bls)';
+log('target accepted: '+raw);
+hexes.forEach((h,i)=>setTimeout(()=>{h.classList.add('on');const k=Math.floor(R()*14),lv=k<1?'crit':k<4?'high':k<8?'med':k<10?'low':'ok';out[i]=lv;
+log(String(i+1).padStart(2,'0')+' '+cats[i].toLowerCase()+' → '+(lv==='ok'?'clean':lv),lv==='crit'?'c':lv==='high'?'h':lv==='ok'?'g':'');
+if(i>0){hexes[i-1].classList.remove('on');hexes[i-1].classList.add('done');hexes[i-1].style.color=RK[out[i-1]][1]}},reduce?0:i*380));
+setTimeout(()=>{const l=hexes[11];l.classList.remove('on');l.classList.add('done');l.style.color=RK[out[11]][1];
+const sc=Math.max(0,Math.round(100-out.reduce((a,v)=>a+RK[v][2],0)*1.6)),g=sc>=90?'A':sc>=75?'B':sc>=60?'C':sc>=40?'D':'F';
+$('#grade').textContent=g;$('#score').textContent=sc+' / 100';$('#grade').style.fill=sc>=75?'var(--gr)':sc>=60?'var(--med)':'var(--crit)';
+document.body.classList.remove('scanning');$('#cap').innerHTML='12 categories · <b>done</b>';log('done. grade '+g+' ('+sc+'/100)','g');
+const tb=$('#rows');tb.innerHTML='';
+D.forEach((d,i)=>{const tr=document.createElement('tr'),[id,rk,q,fx]=d,c=t=>document.createElement(t);
+const a=c('td');a.className='m';a.textContent=id;const b=c('td');b.className='rk';b.style.setProperty('--c',RK[rk][1]);b.textContent=RK[rk][0];
+const q2=c('td');q2.className='m';q2.textContent=q.replace('{d}',raw);const s=c('td'),sp=c('span');status(sp,'chk');s.append(sp);
+const f=c('td');f.className='f';f.textContent=fx;tr.append(a,b,q2,s,f);tb.append(tr);
+const x=R(),st=x<.55?'live':x<.8?'dead':'blk';setTimeout(()=>status(sp,st),reduce?0:500+i*450)});
+busy=false;$('#go').disabled=false;hint.textContent='Done. Try another domain, or this one again.'},reduce?50:12*380+500)});
+</script>
+</body>
+</html>

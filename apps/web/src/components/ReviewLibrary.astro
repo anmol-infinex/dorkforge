@@ -1,0 +1,190 @@
+---
+import { categories, reviews } from '../../../../packages/dorks/library';
+import { engines } from '../../../../packages/core';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource/caveat/600.css';
+import '../styles/library.css';
+
+const risks = [
+  ['', 'All risks'],
+  ['critical', 'Critical'],
+  ['high', 'High'],
+  ['medium', 'Medium'],
+  ['low', 'Low'],
+];
+---
+
+<section id="library" class="run" aria-labelledby="library-title">
+  <div class="library-intro">
+    <div>
+      <h2 id="library-title" tabindex="-1">
+        Review library
+      </h2>
+      <p>Open a search, verify what it finds, and record what needs fixing.</p>
+      <p class="library-note">Start with the red ones.</p>
+    </div>
+    <form id="library-domain-form" autocomplete="off">
+      <label for="review-domain">Review domain</label>
+      <div>
+        <input
+          id="review-domain"
+          type="text"
+          inputmode="url"
+          spellcheck="false"
+          required
+          placeholder="example.com"
+        />
+        <button id="apply-domain" type="submit" class="go">
+          Load dorks
+        </button>
+      </div>
+      <p id="review-domain-error" aria-live="polite"></p>
+    </form>
+  </div>
+  <aside class="review-rail" aria-label="Review overview">
+    <section class="library-panel">
+      <div class="library-bar">
+        <span>Review progress</span>
+      </div>
+      <div class="review-overview">
+        <div class="review-grade" aria-live="polite">
+          <div class="grade-hex">
+            <strong id="grade">–</strong>
+          </div>
+          <div>
+            <strong>Exposure grade</strong>
+            <div id="score">No score yet</div>
+          </div>
+        </div>
+        <div class="review-overview-caption">
+          <span id="coverage-title">Dorks assessed</span>
+          <strong id="coverage-label">0 of {reviews.length}</strong>
+        </div>
+        <progress
+          id="coverage"
+          max={reviews.length}
+          value="0"
+          aria-label="Dorks assessed"
+        ></progress>
+        <div class="coverage-bar" aria-hidden="true">
+          <span id="bar-assessed"></span>
+          <span id="bar-inconclusive"></span>
+          <span id="bar-unchecked"></span>
+        </div>
+        <div class="coverage-key">
+          <span>
+            Assessed <strong id="count-assessed">0</strong>
+          </span>
+          <span>
+            Unsure <strong id="count-no-match">0</strong>
+          </span>
+          <span>
+            Unchecked <strong id="count-unchecked">{reviews.length}</strong>
+          </span>
+        </div>
+        <p id="mark-hint">
+          Nothing marked yet. Open a few links and mark what you find.
+        </p>
+        <div class="found-line">
+          <button
+            type="button"
+            id="review-filter"
+            value=""
+            aria-pressed="false"
+          >
+            Issues found <strong id="count-found">0</strong>
+          </button>
+        </div>
+      </div>
+    </section>
+    <details class="library-panel activity">
+      <summary>Review activity</summary>
+      <div id="log" aria-live="polite"></div>
+    </details>
+  </aside>
+  <div class="library-panel library-results">
+    <div class="library-bar">
+      <span id="review-title">Dorks · example.com preview</span>
+      <span id="progress" aria-live="polite">
+        0 / {reviews.length} reviewed
+      </span>
+    </div>
+    <div class="library-filters">
+      <div
+        class="risk-controls"
+        id="risk"
+        role="group"
+        aria-label="Filter by risk"
+      >
+        {risks.map(([value, label]) => (
+          <button type="button" data-risk={value} aria-pressed={value === ''}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <label class="category-control">
+        <span class="sr-only">Category</span>
+        <select id="category" aria-label="Category">
+          <option value="">All categories</option>
+          {categories.map((category) => (
+            <option>{category}</option>
+          ))}
+        </select>
+      </label>
+      <label class="library-search">
+        <span class="sr-only">Filter</span>
+        <input
+          type="search"
+          id="filter"
+          aria-label="Filter"
+          placeholder="Find a dork"
+        />
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+    </div>
+    <div class="library-actions" id="review-actions">
+      <div
+        id="engine"
+        class="engine-control"
+        role="group"
+        aria-label="Search engine"
+      >
+        {Object.keys(engines).map((engine) => (
+          <button
+            type="button"
+            aria-pressed={engine === 'Google'}
+            data-engine={engine}
+          >
+            {engine}
+          </button>
+        ))}
+      </div>
+      <button id="next" class="go" disabled hidden>
+        Open next
+      </button>
+      <button id="md" disabled>
+        Markdown
+      </button>
+      <button id="pdf" disabled>
+        Print / PDF
+      </button>
+      <button id="png" disabled>
+        Score card
+      </button>
+      <button id="reset" hidden>
+        Clear filters
+      </button>
+    </div>
+    <p id="list-info" aria-live="polite"></p>
+    <div class="dork-columns" aria-hidden="true">
+      <span>Risk / ID</span>
+      <span>Query / What to do</span>
+      <span>Search</span>
+    </div>
+    <div id="checks">
+      <p class="library-empty">Enter a domain above to open searches.</p>
+    </div>
+  </div>
+</section>

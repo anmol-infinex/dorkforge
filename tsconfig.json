@@ -1,0 +1,14 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    "apps/**/*.ts",
+    "apps/**/*.astro",
+    "packages/**/*.ts",
+    "tests/**/*.ts",
+    ".astro/types.d.ts"
+  ],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    "types": ["node", "astro/client"]
+  }
+}

@@ -1,0 +1,89 @@
+---
+import { categories, reviews } from '../../../../packages/dorks/library';
+import { engines } from '../../../../packages/core';
+const stats = [
+  [
+    reviews.length,
+    'Guided checks',
+    'Find public policies, notices, and guidance.',
+  ],
+  [
+    categories.length,
+    'Review categories',
+    'Work through a single topic or the full list.',
+  ],
+  [
+    Object.keys(engines).length,
+    'Search engines',
+    'Compare Google, Bing, and DuckDuckGo.',
+  ],
+  [3, 'Export formats', 'Share Markdown, a print-ready PDF, or a score card.'],
+];
+const states = [
+  [
+    'clean',
+    'Clean',
+    'You verified a relevant page and found no issue with the check.',
+  ],
+  [
+    'unknown',
+    'Inconclusive',
+    'The search surfaced no relevant result. This leaves the check unassessed.',
+  ],
+  [
+    'issue',
+    'Issue found',
+    'You found something to fix. Save a public link and record the next step.',
+  ],
+];
+---
+
+<section
+  id="briefing"
+  class="foreshore-section"
+  aria-labelledby="briefing-title"
+>
+  <div class="section-intro">
+    <div>
+      <p class="technical-label">Review scope</p>
+      <h2 id="briefing-title">Know what’s visible.</h2>
+    </div>
+    <p>
+      Trace what a search engine shows about your domain. DorkForge gives each
+      check its own query, practical guidance, and space to record evidence.
+    </p>
+  </div>
+  <div class="stats-grid">
+    {stats.map(([value, label, description]) => (
+      <div class="stat-surface foreshore-glass">
+        <strong>{value}</strong>
+        <h3>{label}</h3>
+        <p>{description}</p>
+      </div>
+    ))}
+  </div>
+</section>
+<section
+  id="verdicts"
+  class="foreshore-section"
+  aria-labelledby="verdict-title"
+>
+  <div class="section-intro">
+    <div>
+      <p class="technical-label">Review outcomes</p>
+      <h2 id="verdict-title">Give each check a verdict.</h2>
+    </div>
+    <p>
+      A result page is a starting point. The verdict records what you actually
+      verified.
+    </p>
+  </div>
+  <div class="verdict-grid">
+    {states.map(([state, label, description]) => (
+      <div data-verdict={state} class="foreshore-glass verdict">
+        <h3>{label}</h3>
+        <p>{description}</p>
+      </div>
+    ))}
+  </div>
+</section>

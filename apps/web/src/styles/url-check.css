@@ -1,0 +1,79 @@
+#url-check {
+  margin: 45px 0 12px;
+  padding: 22px;
+  border: 1px solid #15294a;
+  border-radius: 4px;
+  background: #0a1220;
+  color: #dbe6f5;
+  color-scheme: dark;
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 18px;
+}
+.url-check-heading h2 {
+  font:
+    700 30px/1.05 'Bricolage Grotesque Variable',
+    system-ui,
+    sans-serif;
+}
+.url-check-heading p,
+#url-check-result p {
+  margin: 5px 0 0;
+  color: #a5b7d0;
+}
+#url-check-form label {
+  display: block;
+  font-size: 13px;
+  margin: 0 0 5px;
+}
+.url-check-controls {
+  display: flex;
+  gap: 6px;
+}
+.url-check-controls input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #294268;
+  border-radius: 4px;
+  background: #0d192c;
+  color: #dbe6f5;
+}
+.url-check-controls button {
+  white-space: nowrap;
+  border: 1px solid #294268;
+  border-radius: 4px;
+  background: #0d192c;
+  color: #dbe6f5;
+}
+.url-check-controls button:hover {
+  border-color: #3b8cff;
+}
+#url-check-result {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin-top: 10px;
+}
+#url-check-result[data-state='reachable'] strong {
+  color: #34e39a;
+}
+#url-check-result[data-state='missing'] strong {
+  color: #ff6878;
+}
+#url-check-result[data-state='blocked'] strong {
+  color: #f2c94c;
+}
+@media (max-width: 760px) {
+  #url-check {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 15px;
+  }
+}
+
+.hero-utilities {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-inline: auto;
+}
