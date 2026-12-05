@@ -1,0 +1,35 @@
+html {
+  color-scheme: dark;
+  background: #060b14;
+  color: #e2edfc;
+  font:
+    15px/1.6 'Inter Variable',
+    system-ui,
+    sans-serif;
+}
+main {
+  max-width: 72ch;
+  padding: 30px 15px;
+  margin-inline: auto;
+}
+h1,
+h2 {
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  line-height: 1.16;
+}
+a {
+  color: #a2c7ff;
+}
+a:focus-visible {
+  outline: 2px solid #3b8cff;
+  outline-offset: 4px;
+}
+section {
+  border-top: 1px solid #15294a;
+  margin-top: 24px;
+  padding-top: 10px;
+}
+small {
+  color: #a5b7d0;
+  font-size: 13px;
+}

@@ -1,4 +1,3 @@
-import { mountForeshoreShader } from './foreshore-shader';
 import { mountHudBackdrop } from './hud-backdrop';
 
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,8 +8,28 @@ const video = document.querySelector<HTMLVideoElement>('#cyber-search-video')!;
 let paused = preference.matches;
 let videoVisible = false;
 const pauseBackdrop = mountHudBackdrop(hero, backdrop, paused);
-const pauseShader = mountForeshoreShader(
-  document.querySelector<HTMLCanvasElement>('#hero-shader')!,
+let pauseShader: ReturnType<
+  typeof import('./foreshore-shader').mountForeshoreShader
+>;
+let shaderStarted = false;
+async function prepareShader() {
+  if (shaderStarted || paused) return;
+  shaderStarted = true;
+  const { mountForeshoreShader } = await import('./foreshore-shader');
+  if (paused) {
+    shaderStarted = false;
+    return;
+  }
+  pauseShader = mountForeshoreShader(
+    document.querySelector<HTMLCanvasElement>('#hero-shader')!,
+  );
+}
+hero.addEventListener(
+  'pointermove',
+  (event) => {
+    if (event.pointerType === 'mouse') void prepareShader();
+  },
+  { passive: true },
 );
 
 function syncVideo() {
@@ -29,7 +48,10 @@ function updateMotion(value: boolean) {
 
 motion.hidden = false;
 updateMotion(paused);
-motion.addEventListener('click', () => updateMotion(!paused));
+motion.addEventListener('click', () => {
+  updateMotion(!paused);
+  if (!paused) void prepareShader();
+});
 preference.addEventListener('change', (event) => updateMotion(event.matches));
 video.addEventListener('error', () => {
   video.hidden = true;

@@ -583,27 +583,3 @@ el('png').onclick = () => {
     if (blob) download(blob, 'dorkforge-score.png');
   });
 };
-el('theme').onclick = () => {
-  const light = document.documentElement.dataset.theme !== 'light';
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  el('theme').textContent = light ? 'Dark theme' : 'Light theme';
-};
-document.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-    e.preventDefault();
-    el('domain').focus();
-    return;
-  }
-  if (
-    e.target instanceof HTMLElement &&
-    ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A', 'SUMMARY'].includes(
-      e.target.tagName,
-    )
-  )
-    return;
-  if (e.key === '/') {
-    e.preventDefault();
-    el('filter').focus();
-  }
-  if (e.key === 'n') el('next').click();
-});

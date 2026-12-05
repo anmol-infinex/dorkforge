@@ -3,9 +3,9 @@ import ReviewLibrary from '../components/ReviewLibrary.astro';
 import Briefing from '../components/Briefing.astro';
 import Workflow from '../components/Workflow.astro';
 import SearchBuilder from '../components/SearchBuilder.astro';
+import PublicMetadata from '../components/PublicMetadata.astro';
 import UrlCheck from '../components/UrlCheck.astro';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/home-fonts.css';
 import '../styles/app.css';
 import '../styles/foreshore.css';
 import '../styles/site-polish.css';
@@ -16,12 +16,11 @@ import '../styles/site-polish.css';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="Review what search engines index about your domain, track issues and export a private checklist."
+    <PublicMetadata
+      title="DorkForge · Public footprint review"
+      description="Find indexed public documents on a domain, review results, and export documented findings."
+      application
     />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>DorkForge · Public footprint review</title>
   </head>
   <body>
     <a class="skip-link" href="#main">
@@ -68,13 +67,19 @@ import '../styles/site-polish.css';
         <section class="hero" id="hero-scene" aria-labelledby="hero-title">
           <div class="hero-backdrop" id="hud-backdrop" aria-hidden="true">
             <div class="hero-backdrop-plane">
-              <img
-                src="/assets/hud-backdrop.jpg"
-                width="1680"
-                height="1050"
-                alt=""
-                fetchpriority="high"
-              />
+              <picture>
+                <source
+                  media="(max-width: 760px)"
+                  srcset="/assets/hud-backdrop-mobile.webp"
+                />
+                <img
+                  src="/assets/hud-backdrop.jpg"
+                  width="1680"
+                  height="1050"
+                  alt=""
+                  fetchpriority="high"
+                />
+              </picture>
             </div>
           </div>
           <canvas
@@ -139,6 +144,7 @@ import '../styles/site-polish.css';
           <p>Built by Anmol · MIT license</p>
         </div>
         <div class="footer-links">
+          <a href="/reference/">Search reference</a>
           <a href="#builder">Query builder</a>
           <a href="#library">Review library</a>
           <a href="#guide">How it works</a>
@@ -150,7 +156,8 @@ import '../styles/site-polish.css';
       </footer>
     </div>
     <script>
-      import '../review';
+      import '../review-bootstrap';
+      import '../url-check';
       import '../foreshore-motion';
     </script>
   </body>

@@ -1,0 +1,52 @@
+name: Quality
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '26'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node scripts/check-release.mjs
+      - run: npm audit --audit-level=high
+      - run: npx --no-install playwright install chromium
+      - run: npm run e2e
+      - name: Lighthouse mobile gate
+        shell: bash
+        run: |
+          mkdir -p test-results
+          npm run preview > test-results/lighthouse-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do
+            if curl --silent --fail http://127.0.0.1:4321/robots.txt > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --silent --fail http://127.0.0.1:4321/robots.txt > /dev/null
+          for page in home reference; do
+            route=/
+            if [[ "$page" == reference ]]; then route=/reference/; fi
+            npx --yes lighthouse@13.7.0 "http://127.0.0.1:4321$route" \
+              --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
+              --output=json --output-path="test-results/lighthouse-$page.json" --quiet
+          done
+          node scripts/check-lighthouse.mjs test-results/lighthouse-home.json test-results/lighthouse-reference.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification
+          path: test-results/
+          if-no-files-found: ignore

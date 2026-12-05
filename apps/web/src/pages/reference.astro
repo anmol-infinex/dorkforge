@@ -1,0 +1,41 @@
+---
+import PublicMetadata from '../components/PublicMetadata.astro';
+import { reviews } from '../../../../packages/dorks/library';
+import '../styles/home-fonts.css';
+import '../styles/reference.css';
+const title = 'Public-document search reference · DorkForge';
+const description =
+  'Browse DorkForge’s domain-scoped public-document checks, verification notes, and remediation guidance.';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <PublicMetadata {title} {description} />
+  </head>
+  <body>
+    <main>
+      <a href="/#library">Back to Review library</a>
+      <h1>Public-document search reference</h1>
+      <p>
+        {reviews.length} checks for documents intended to be public. Open the
+        library to use your own domain and record evidence.
+      </p>
+      {reviews.map((entry) => (
+        <section id={entry.id}>
+          <h2>{entry.title}</h2>
+          <p>{entry.why}</p>
+          <p>
+            <strong>What to do</strong> {entry.fix}
+          </p>
+          <small>
+            {entry.id} · {entry.category} · Result relevance{' '}
+            {entry.verification.lastVerified ?? 'unverified'}
+          </small>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,43 @@
+---
+import { contentSecurityPolicy } from '../site-security';
+interface Props {
+  title: string;
+  description: string;
+  application?: boolean;
+}
+const { title, description, application } = Astro.props;
+const canonical = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site).href
+  : undefined;
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'DorkForge',
+  description,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Web',
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+  ...(canonical && { url: canonical }),
+};
+---
+
+{import.meta.env.PROD && (
+  <meta http-equiv="Content-Security-Policy" content={contentSecurityPolicy} />
+)}
+<meta name="referrer" content="no-referrer" />
+<meta name="description" content={description} />
+{canonical && <link rel="canonical" href={canonical} />}
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{canonical && <meta property="og:url" content={canonical} />}
+<meta name="twitter:card" content="summary" />
+<title>{title}</title>
+{application && (
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema)}
+    is:inline
+  />
+)}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />

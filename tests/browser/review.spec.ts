@@ -12,6 +12,20 @@ test('reviews, filters, persists, isolates domains and exports', async ({
   await domain.fill('example.com');
   await start.click();
   await expect(page.locator('article')).toHaveCount(25);
+  const rendered = await page.locator('#checks article').evaluateAll((rows) =>
+    rows.map((row) => ({
+      query: row.querySelector('.dork-body > code')?.textContent,
+      link: row.querySelector<HTMLAnchorElement>('.dork-search-action a')?.href,
+      fix: row.querySelector('.dork-fix')?.textContent,
+    })),
+  );
+  for (const row of rendered) {
+    expect(row.fix).toMatch(/^What to do .+/);
+    expect(row.query).toMatch(/^site:example\.com /);
+    const destination = new URL(row.link!);
+    expect(destination.hostname).toBe('www.google.com');
+    expect(destination.searchParams.get('q')).toBe(row.query);
+  }
   const status = page.getByLabel('Status for Product recall instructions');
   await status.selectOption('found');
   await expect(page.locator('#score')).toHaveText('88 / 100');
@@ -35,13 +49,11 @@ test('reviews, filters, persists, isolates domains and exports', async ({
   await domain.fill('example.com');
   await start.click();
   await expect(status).toHaveValue('unchecked');
-  await page
-    .locator('#review-file')
-    .setInputFiles({
-      name: 'dorkforge-review.json',
-      mimeType: 'application/json',
-      buffer: reviewFile,
-    });
+  await page.locator('#review-file').setInputFiles({
+    name: 'dorkforge-review.json',
+    mimeType: 'application/json',
+    buffer: reviewFile,
+  });
   await expect(status).toHaveValue('found');
   await page.getByLabel('Category', { exact: true }).selectOption('Safety');
   await expect(page.locator('article')).toHaveCount(3);
@@ -106,7 +118,9 @@ test('open next, switch engine, export real files and print current notes', asyn
   await row.locator('summary').click();
   await row.locator('textarea').fill('Replace old guide');
   await row.locator('select').selectOption('found');
-  await expect(row.locator('.dork-body > code')).toContainText('site:example.com');
+  await expect(row.locator('.dork-body > code')).toContainText(
+    'site:example.com',
+  );
   for (const [name, ext] of [
     ['Markdown', 'md'],
     ['Score card', 'png'],
@@ -368,7 +382,7 @@ test('loads the supplied HUD and pauses its perspective layers', async ({
     .poll(() =>
       image.evaluate((node) => (node as HTMLImageElement).naturalWidth),
     )
-    .toBe(1680);
+    .toBe(isMobile ? 840 : 1680);
   await expect(backdrop).toHaveAttribute('data-motion', 'paused');
   const video = page.locator('#cyber-search-video');
   expect(
@@ -417,9 +431,7 @@ test('loads the supplied HUD and pauses its perspective layers', async ({
 
 test('checks a pasted URL once and reports missing pages without navigating', async ({
   page,
-  context,
 }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const calls: string[] = [];
   await page.route('**/api/url-check', async (route) => {
     const { url } = route.request().postDataJSON();
@@ -436,11 +448,15 @@ test('checks a pasted URL once and reports missing pages without navigating', as
   });
   await page.goto('/#url-check');
   const field = page.getByLabel('Page URL', { exact: true });
-  await field.focus();
-  await page.evaluate(() =>
-    navigator.clipboard.writeText('https://example.com/docs'),
-  );
-  await field.press('Control+v');
+  await field.evaluate((node) => {
+    const input = node as HTMLInputElement;
+    const url = 'https://example.com/docs';
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', url);
+    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData }));
+    input.value = url;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
   await expect(page.locator('#url-check-result')).toContainText(
     'Reachable · HTTP 200',
   );
@@ -454,4 +470,17 @@ test('checks a pasted URL once and reports missing pages without navigating', as
     'https://example.com/missing',
   ]);
   expect(page.url()).toContain('/#url-check');
+});
+
+test('serves preview CSP and a crawlable reference with no scripts', async ({
+  page,
+}) => {
+  const response = await page.goto('/reference/');
+  expect(response?.headers()['content-security-policy']).toContain(
+    "frame-ancestors 'none'",
+  );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Public-document search reference',
+  );
+  await expect(page.locator('script[src]')).toHaveCount(0);
 });

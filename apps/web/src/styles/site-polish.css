@@ -168,3 +168,17 @@ body .coverage-bar {
     display: none;
   }
 }
+
+.site-footer :where(p, .footer-credit, a) {
+  font: 500 12px/1.5 var(--body-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.site-footer a {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+}
+.footer-credit a {
+  justify-content: flex-end;
+}

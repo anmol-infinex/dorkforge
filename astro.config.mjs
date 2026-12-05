@@ -2,7 +2,22 @@ import { defineConfig } from 'astro/config';
 import tailwind from '@tailwindcss/vite';
 import { localUrlCheck } from './apps/server/url-check.ts';
 
+const configured = process.env.DORKFORGE_SITE_URL;
+const site = configured && new URL(configured);
+if (
+  site &&
+  (site.protocol !== 'https:' ||
+    site.pathname !== '/' ||
+    site.search ||
+    site.hash ||
+    site.username ||
+    site.password)
+) {
+  throw new Error('DORKFORGE_SITE_URL must be a bare HTTPS origin.');
+}
+
 export default defineConfig({
+  site: site ? site.origin : undefined,
   srcDir: './apps/web/src',
   vite: {
     plugins: [
