@@ -10,4 +10,4 @@
 
 ## Vercel
 
-Use the Other framework preset and Node 24. The committed Vercel configuration builds only static pages to `dist`, omits the local-only URL checker form, and sends the required CSP and response headers. Use a ready production alias as the canonical origin. Vercel can provide it via `VERCEL_PROJECT_PRODUCTION_URL` and `DORKFORGE_SITE_URL` takes precedence.
+The current Vercel project uses the Other framework preset and Node 26. The committed Vercel configuration builds only static pages to `dist`, omits the local-only URL checker form, and sends the required CSP and response headers. The production origin is [dorkforge-six.vercel.app](https://dorkforge-six.vercel.app/). Verify the canonical href on all three pages, and confirm `/api/url-check` returns HTTP 404 from the public build. Vercel can provide it via `VERCEL_PROJECT_PRODUCTION_URL` and `DORKFORGE_SITE_URL` takes precedence.

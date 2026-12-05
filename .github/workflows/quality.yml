@@ -36,14 +36,14 @@ jobs:
             sleep 1
           done
           curl --silent --fail http://127.0.0.1:4321/robots.txt > /dev/null
-          for page in home reference; do
+          for page in home reference architecture; do
             route=/
-            if [[ "$page" == reference ]]; then route=/reference/; fi
+            if [[ "$page" != home ]]; then route="/$page/"; fi
             npx --yes lighthouse@13.7.0 "http://127.0.0.1:4321$route" \
               --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" \
               --output=json --output-path="test-results/lighthouse-$page.json" --quiet
           done
-          node scripts/check-lighthouse.mjs test-results/lighthouse-home.json test-results/lighthouse-reference.json
+          node scripts/check-lighthouse.mjs test-results/lighthouse-home.json test-results/lighthouse-reference.json test-results/lighthouse-architecture.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

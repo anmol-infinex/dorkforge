@@ -2,6 +2,8 @@
 
 DorkForge is a free, manual review of public documents indexed on a domain you own or have permission to review. The library has **25 search dorks in six categories**. It shows the exact domain-scoped query, how to decide whether a result needs attention, and what to fix.
 
+[Live site](https://dorkforge-six.vercel.app/) · [Interactive 3D workflow](https://dorkforge-six.vercel.app/architecture/) · [Search reference](https://dorkforge-six.vercel.app/reference/)
+
 ![Demo of loading an example domain, filtering to one dork, and recording a clean result](docs/demo.gif)
 
 ## Run locally
@@ -26,7 +28,7 @@ The grade describes findings recorded so far. It stays provisional until all che
 
 ## Architecture
 
-The browser-based 3D workflow explains scope, queries, evidence, scoring, and exports. It is also available at `/architecture/` when running locally.
+The 3D workflow explains scope, queries, evidence, scoring, exports, and where each part runs. Open `/architecture/` in a local preview to use it offline.
 
 ```mermaid
 flowchart LR

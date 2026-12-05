@@ -116,10 +116,15 @@ const steps = [
           </li>
         ))}
       </ol>
-      <p class="deployment-note">
-        The public site serves static pages. The optional URL checker runs with
-        the local development server or preview.
-      </p>
+      <section class="deployment-note" aria-labelledby="deployment-title">
+        <h2 id="deployment-title">Where it runs</h2>
+        <p>
+          GitHub holds the source and runs quality checks. Vercel builds and
+          serves the static pages. The browser runs the review and keeps the
+          session in memory. The optional URL checker runs with the local
+          development server or preview.
+        </p>
+      </section>
       <a class="diagram-primary" href="/#library">
         Open the Review library
       </a>

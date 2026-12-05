@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
+import { previewHeaders } from '../apps/web/src/site-security.ts';
 
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'));
 const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
@@ -51,6 +52,15 @@ assert.equal(
 
 const page = readFileSync('dist/index.html', 'utf8');
 const reference = readFileSync('dist/reference/index.html', 'utf8');
+const architecture = readFileSync('dist/architecture/index.html', 'utf8');
+const hosting = JSON.parse(readFileSync('vercel.json', 'utf8'));
+assert.deepEqual(
+  Object.fromEntries(
+    hosting.headers[0].headers.map(({ key, value }) => [key, value]),
+  ),
+  previewHeaders,
+);
+assert.match(architecture, /<h1>How DorkForge works<\/h1>/);
 assert.match(page, /http-equiv="Content-Security-Policy"/i);
 assert.match(page, /property="og:title"/);
 assert.doesNotMatch(

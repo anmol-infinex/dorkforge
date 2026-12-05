@@ -70,7 +70,7 @@ h1 {
 .flow-view {
   --angle: 0deg;
   perspective: 900px;
-  padding: 38px clamp(14px, 6vw, 68px);
+  padding: 52px clamp(18px, 8vw, 92px);
 }
 .flow-view[data-angle='left'] {
   --angle: -16deg;
