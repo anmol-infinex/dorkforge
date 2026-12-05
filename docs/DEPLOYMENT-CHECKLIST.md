@@ -7,3 +7,7 @@
 - Confirm publication and host settings with Anmol. No deployment is performed by the quality workflow.
 - Open an authorized review and confirm domain input, Google links, keyboard navigation, evidence, file import/export and report downloads.
 - Verify fresh Lighthouse results and review real browser contrast/focus. Delay launch if required gates fail.
+
+## Vercel
+
+Use the Other framework preset and Node 24. The committed Vercel configuration builds only static pages to `dist`, omits the local-only URL checker form, and sends the required CSP and response headers. Use a ready production alias as the canonical origin. Vercel can provide it via `VERCEL_PROJECT_PRODUCTION_URL` and `DORKFORGE_SITE_URL` takes precedence.

@@ -1,0 +1,237 @@
+html {
+  color-scheme: dark;
+  background: #060b14;
+  color: #e2edfc;
+  font:
+    15px/1.6 'Inter Variable',
+    system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+}
+main,
+.diagram-header {
+  width: min(1060px, calc(100% - 40px));
+  margin-inline: auto;
+}
+main {
+  padding-block: 44px 64px;
+}
+.diagram-header {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #15294a;
+}
+a {
+  color: #a2c7ff;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #72aaff;
+  outline-offset: 4px;
+}
+.brand,
+h1,
+h2 {
+  color: #e2edfc;
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+}
+.brand {
+  font-size: 22px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.brand span {
+  color: #72aaff;
+}
+h1 {
+  font-size: clamp(36px, 6vw, 66px);
+  line-height: 1;
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.diagram-intro p,
+.flow-details p,
+.deployment-note {
+  color: #b2c2d8;
+}
+.diagram-intro p {
+  margin: 12px 0 26px;
+}
+.flow {
+  border: 1px solid #15294a;
+  background: #0a1220;
+  border-radius: 4px;
+}
+.flow-view {
+  --angle: 0deg;
+  perspective: 900px;
+  padding: 38px clamp(14px, 6vw, 68px);
+}
+.flow-view[data-angle='left'] {
+  --angle: -16deg;
+}
+.flow-view[data-angle='right'] {
+  --angle: 16deg;
+}
+.flow-plane {
+  position: relative;
+  transform: rotateX(16deg) rotateY(var(--angle));
+  transform-style: preserve-3d;
+  transition: transform 220ms ease-out;
+}
+.flow-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.flow-wires path {
+  fill: none;
+  stroke: #3b8cff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.flow-nodes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 4vw, 52px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-style: preserve-3d;
+}
+.flow-nodes li:nth-child(4) {
+  grid-column: 3;
+  grid-row: 2;
+  transform: translateZ(24px);
+}
+.flow-nodes li:nth-child(5) {
+  grid-column: 2;
+  grid-row: 2;
+  transform: translateZ(18px);
+}
+.flow-nodes li:nth-child(6) {
+  grid-column: 1;
+  grid-row: 2;
+  transform: translateZ(12px);
+}
+.flow-nodes a {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+  min-height: 76px;
+  padding: 12px;
+  border: 1px solid #345586;
+  border-bottom: 4px solid #345586;
+  border-radius: 4px;
+  background: #101e33;
+  color: #e2edfc;
+  font-weight: 650;
+  text-decoration: none;
+}
+.flow-nodes a:hover {
+  background: #15294a;
+  border-color: #72aaff;
+}
+.flow-index {
+  color: #a2c7ff;
+  font-size: 12px;
+  font-weight: 650;
+}
+.flow-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #15294a;
+}
+.flow-controls[hidden] {
+  display: none;
+}
+.flow-controls button {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid #345586;
+  border-radius: 4px;
+  background: #0a1220;
+  color: #e2edfc;
+  font: inherit;
+  cursor: pointer;
+}
+.flow-controls button:hover,
+.flow-controls button[aria-pressed='true'] {
+  background: #15294a;
+}
+.flow-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 36px;
+  list-style: none;
+  padding: 0;
+  margin-block: 34px;
+}
+.flow-details li {
+  display: flex;
+  gap: 15px;
+  padding-block: 18px;
+  border-top: 1px solid #15294a;
+  scroll-margin-top: 20px;
+}
+.flow-details li:target {
+  border-top-color: #72aaff;
+}
+.flow-details h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  line-height: 1.15;
+}
+.flow-details p {
+  margin: 0;
+}
+.deployment-note {
+  margin-block: 16px;
+}
+.diagram-primary {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #34e39a;
+  color: #052717;
+  font-weight: 700;
+  text-decoration: none;
+}
+.diagram-primary:hover {
+  background: #8bf2c4;
+}
+@media (max-width: 520px) {
+  .flow-view {
+    padding: 18px 12px;
+  }
+  .flow-plane {
+    transform: rotateY(calc(var(--angle) / 2));
+  }
+  .flow-nodes {
+    gap: 8px;
+  }
+  .flow-nodes a {
+    padding: 6px;
+    min-height: 65px;
+    font-size: 12px;
+  }
+  .flow-details {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-plane {
+    transition: none;
+  }
+}

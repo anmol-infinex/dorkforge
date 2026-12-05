@@ -484,3 +484,23 @@ test('serves preview CSP and a crawlable reference with no scripts', async ({
   );
   await expect(page.locator('script[src]')).toHaveCount(0);
 });
+
+test('opens and rotates the 3D workflow using keyboard controls', async ({
+  page,
+}) => {
+  await page.goto('/architecture/');
+  await expect(
+    page.getByRole('heading', { name: 'How DorkForge works' }),
+  ).toBeVisible();
+  const left = page.getByRole('button', { name: 'Left view' });
+  await left.focus();
+  await page.keyboard.press('Enter');
+  await expect(left).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#flow-view')).toHaveAttribute(
+    'data-angle',
+    'left',
+  );
+  await page.getByRole('link', { name: 'Review evidence' }).click();
+  await expect(page).toHaveURL(/#review$/);
+  await expect(page.locator('#review')).toContainText('Compare the result');
+});

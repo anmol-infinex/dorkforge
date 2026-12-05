@@ -26,6 +26,8 @@ The grade describes findings recorded so far. It stays provisional until all che
 
 ## Architecture
 
+The browser-based 3D workflow explains scope, queries, evidence, scoring, and exports. It is also available at `/architecture/` when running locally.
+
 ```mermaid
 flowchart LR
     A[Curated library] --> B[Static Astro pages]

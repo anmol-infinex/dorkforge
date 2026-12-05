@@ -81,13 +81,15 @@ async function check(force = false) {
   }
 }
 
-form.addEventListener('submit', (event) => {
+form?.addEventListener('submit', (event) => {
   event.preventDefault();
   void check(true);
 });
-field.addEventListener('change', () => void check());
-field.addEventListener('paste', () => window.setTimeout(() => void check(), 0));
-field.addEventListener('input', () => {
+field?.addEventListener('change', () => void check());
+field?.addEventListener('paste', () =>
+  window.setTimeout(() => void check(), 0),
+);
+field?.addEventListener('input', () => {
   if (field.value.trim() === lastValue) return;
   pending?.abort();
   pending = undefined;

@@ -9,6 +9,7 @@ import '../styles/home-fonts.css';
 import '../styles/app.css';
 import '../styles/foreshore.css';
 import '../styles/site-polish.css';
+const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
 ---
 
 <!doctype html>
@@ -122,9 +123,11 @@ import '../styles/site-polish.css';
             <a class="hero-secondary" href="#builder">
               Build a query <span aria-hidden="true">↗</span>
             </a>
-            <a class="hero-secondary" href="#url-check">
-              Check a URL <span aria-hidden="true">↗</span>
-            </a>
+            {localChecker && (
+              <a class="hero-secondary" href="#url-check">
+                Check a URL <span aria-hidden="true">↗</span>
+              </a>
+            )}
           </div>
           <button id="motion" type="button" hidden aria-pressed="false">
             Pause motion
@@ -133,7 +136,7 @@ import '../styles/site-polish.css';
 
         <Briefing />
         <SearchBuilder />
-        <UrlCheck />
+        {localChecker && <UrlCheck />}
         <ReviewLibrary />
         <Workflow />
       </main>
@@ -145,6 +148,7 @@ import '../styles/site-polish.css';
         </div>
         <div class="footer-links">
           <a href="/reference/">Search reference</a>
+          <a href="/architecture/">3D workflow</a>
           <a href="#builder">Query builder</a>
           <a href="#library">Review library</a>
           <a href="#guide">How it works</a>

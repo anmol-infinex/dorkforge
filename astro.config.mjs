@@ -2,7 +2,10 @@ import { defineConfig } from 'astro/config';
 import tailwind from '@tailwindcss/vite';
 import { localUrlCheck } from './apps/server/url-check.ts';
 
-const configured = process.env.DORKFORGE_SITE_URL;
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const configured =
+  process.env.DORKFORGE_SITE_URL ||
+  (productionHost && 'https://' + productionHost);
 const site = configured && new URL(configured);
 if (
   site &&

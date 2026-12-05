@@ -1,0 +1,128 @@
+---
+import PublicMetadata from '../components/PublicMetadata.astro';
+import '../styles/home-fonts.css';
+import '../styles/architecture.css';
+
+const steps = [
+  {
+    id: 'scope',
+    label: 'Choose a domain',
+    marker: '01',
+    text: 'Enter a domain you own or have permission to review. The browser normalizes the hostname and holds it in memory for this session.',
+  },
+  {
+    id: 'query',
+    label: 'Build a query',
+    marker: '02',
+    text: 'Select a public-document check. DorkForge inserts your domain into the displayed query. You can refine or copy it before opening a search.',
+  },
+  {
+    id: 'search',
+    label: 'Open a search',
+    marker: '03',
+    text: 'Google, Bing, or DuckDuckGo receives the query when you open the link. Indexed results vary. An empty search leaves the check inconclusive.',
+  },
+  {
+    id: 'review',
+    label: 'Review evidence',
+    marker: '04',
+    text: 'Compare the result with the check’s criteria. Mark it clean, found, or unsure. Add evidence and notes only when they help explain the result.',
+  },
+  {
+    id: 'grade',
+    label: 'Read the grade',
+    marker: '05',
+    text: 'The score uses recorded findings and their severity. Coverage shows assessed, unsure, and unchecked items. An incomplete grade is provisional.',
+  },
+  {
+    id: 'export',
+    label: 'Export the review',
+    marker: '06',
+    text: 'Download Markdown, print a PDF, or save a score card. A review file lets you resume a session. Notes and evidence can contain information you entered.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <PublicMetadata
+      title="How DorkForge works · DorkForge"
+      description="Rotate an interactive 3D diagram to see how DorkForge builds public search queries, records findings, and exports a review."
+    />
+    <script src="/assets/architecture.js" defer is:inline></script>
+  </head>
+  <body>
+    <header class="diagram-header">
+      <a class="brand" href="/">
+        Dork<span>Forge</span>
+      </a>
+      <a href="/reference/">Search reference</a>
+    </header>
+    <main>
+      <div class="diagram-intro">
+        <h1>How DorkForge works</h1>
+        <p>Follow a review from the domain you enter to the report you save.</p>
+      </div>
+      <section class="flow" aria-label="Interactive 3D review workflow">
+        <div class="flow-view" id="flow-view" data-angle="center">
+          <div class="flow-plane">
+            <svg
+              class="flow-wires"
+              viewBox="0 0 300 200"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d="M50 50H250V150H50" />
+            </svg>
+            <ol class="flow-nodes">
+              {steps.map((step) => (
+                <li>
+                  <a href={'#' + step.id}>
+                    <span class="flow-index" aria-hidden="true">
+                      {step.marker}
+                    </span>
+                    <span>{step.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+        <div id="flow-controls" class="flow-controls" hidden>
+          <button type="button" data-angle="left" aria-pressed="false">
+            Left view
+          </button>
+          <button type="button" data-angle="center" aria-pressed="true">
+            Center view
+          </button>
+          <button type="button" data-angle="right" aria-pressed="false">
+            Right view
+          </button>
+        </div>
+      </section>
+      <ol class="flow-details" aria-label="Review steps">
+        {steps.map((step) => (
+          <li id={step.id}>
+            <span class="flow-index" aria-hidden="true">
+              {step.marker}
+            </span>
+            <div>
+              <h2>{step.label}</h2>
+              <p>{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="deployment-note">
+        The public site serves static pages. The optional URL checker runs with
+        the local development server or preview.
+      </p>
+      <a class="diagram-primary" href="/#library">
+        Open the Review library
+      </a>
+    </main>
+  </body>
+</html>
