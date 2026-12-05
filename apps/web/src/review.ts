@@ -19,11 +19,10 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, content = '') {
   return node;
 }
 const option = (id: string) => el<HTMLSelectElement>(id).value;
-let domain = '',
-  storageKey = '',
-  marks: Record<string, Mark> = {},
-  opened = new Set<string>(),
-  generation = 0;
+let domain = '';
+let marks: Record<string, Mark> = {};
+let opened = new Set<string>();
+const sessionReviews = new Map<string, Record<string, Mark>>();
 let riskFilter = '';
 let engine: Engine = 'Google';
 const statusLabels: Record<Status, string> = {
@@ -57,43 +56,7 @@ function filtered() {
     )
     .sort((a, b) => rank[a.risk] - rank[b.risk]);
 }
-function loadMarks(): Record<string, Mark> {
-  const saved = JSON.parse(
-    (storageKey && localStorage.getItem(storageKey)) || '{}',
-  );
-  const result: Record<string, Mark> = {};
-  for (const row of reviews) {
-    const entry = saved?.[row.id];
-    if (
-      entry &&
-      statuses.includes(entry.status) &&
-      typeof entry.note === 'string'
-    ) {
-      result[row.id] = { status: entry.status, note: entry.note };
-      if (typeof entry.evidence === 'string') {
-        try {
-          result[row.id].evidence = normalizeEvidence(entry.evidence, domain);
-        } catch {
-          /* Preserve valid notes and marks from older data. */
-        }
-      }
-    }
-  }
-  return result;
-}
 function saveMark(id: string, change: Partial<Mark>) {
-  if (storageKey) {
-    try {
-      const latest = loadMarks();
-      latest[id] = { ...(latest[id] ?? mark(id)), ...change };
-      localStorage.setItem(storageKey, JSON.stringify(latest));
-      marks = latest;
-      return;
-    } catch {
-      el('hint').textContent =
-        'Browser storage is unavailable. Export your work before closing.';
-    }
-  }
   marks[id] = { ...mark(id), ...change };
 }
 function evidenceEditor(id: string, title: string) {
@@ -122,7 +85,6 @@ function evidenceEditor(id: string, title: string) {
     if (saved) link.href = saved;
     else link.removeAttribute('href');
   }
-  feedback.addEventListener('sync-evidence', syncLink);
   save.onclick = () => {
     try {
       const evidence = normalizeEvidence(input.value, domain);
@@ -296,6 +258,10 @@ function render() {
     if (domain) {
       const link = element('a', 'Open in ' + engine);
       link.className = 'library-quiet';
+      link.setAttribute(
+        'aria-label',
+        'Open in ' + engine + ' · ' + review.title,
+      );
       link.href = primary.href;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
@@ -423,8 +389,7 @@ for (const button of el('engine').querySelectorAll('button'))
 for (const id of ['filter', 'category'])
   el(id).addEventListener('input', render);
 
-async function startReview(raw: string, feedback: HTMLElement) {
-  const run = ++generation;
+function startReview(raw: string, feedback: HTMLElement) {
   let next: string;
   try {
     next = normalize(raw);
@@ -432,10 +397,6 @@ async function startReview(raw: string, feedback: HTMLElement) {
     feedback.textContent = 'Enter a public domain such as example.com.';
     return;
   }
-  const hash = await globalThis.crypto?.subtle
-    ?.digest('SHA-256', new TextEncoder().encode(next))
-    .catch(() => undefined);
-  if (run !== generation) return;
   if (domain !== next) clearFilters();
   domain = next;
   useReviewDomain(domain);
@@ -444,29 +405,16 @@ async function startReview(raw: string, feedback: HTMLElement) {
   el('review-title').textContent = 'Dorks · ' + domain;
   el('apply-domain').classList.remove('go');
   el('next').hidden = false;
-  // The old policy checklist and the new library have unrelated IDs and scores.
-  storageKey = hash
-    ? 'df:v2:' +
-      Array.from(new Uint8Array(hash), (byte) =>
-        byte.toString(16).padStart(2, '0'),
-      ).join('')
-    : '';
-  marks = {};
+  marks = sessionReviews.get(domain) ?? {};
+  sessionReviews.set(domain, marks);
   opened = new Set();
-  let warning = storageKey
-    ? ''
-    : ' Progress is temporary in this browser. Export before closing.';
-  try {
-    marks = loadMarks();
-  } catch {
-    warning = ' Saved progress could not be loaded.';
-  }
-  el('hint').textContent = 'Reviewing ' + domain + '.' + warning;
-  if (warning && feedback.id !== 'hint') feedback.textContent = warning;
-  for (const id of ['md', 'pdf', 'png'])
+  el('hint').textContent =
+    'Review open. Save a review file before closing this page.';
+  for (const id of ['md', 'pdf', 'png', 'save-review', 'load-review'])
     el<HTMLButtonElement>(id).disabled = false;
   el('log').replaceChildren();
-  log('Review opened for ' + domain);
+  el('review-file-info').textContent = '';
+  log('Review opened');
   render();
   el('library-title').focus({ preventScroll: true });
   el('library').scrollIntoView({ block: 'start' });
@@ -489,34 +437,6 @@ el('next').onclick = () => {
       .querySelector<HTMLAnchorElement>('a[data-id="' + next.id + '"]')
       ?.click();
 };
-window.addEventListener('storage', (e) => {
-  if (!storageKey || (e.key !== storageKey && e.key !== null)) return;
-  try {
-    marks = loadMarks();
-  } catch {
-    return;
-  }
-  if (option('review-filter')) {
-    render();
-    return;
-  }
-  for (const article of el('checks').querySelectorAll('article')) {
-    const id = article.dataset.review;
-    if (!id) continue;
-    const select = article.querySelector('select'),
-      notes = article.querySelector('textarea');
-    if (select) select.value = mark(id).status;
-    if (notes && document.activeElement !== notes) notes.value = mark(id).note;
-    article.dataset.status = mark(id).status;
-    const evidence = article.querySelector<HTMLInputElement>('[data-evidence]');
-    if (evidence && document.activeElement !== evidence)
-      evidence.value = mark(id).evidence ?? '';
-    article
-      .querySelector('[data-evidence-status]')
-      ?.dispatchEvent(new Event('sync-evidence'));
-  }
-  refresh();
-});
 function report() {
   const s = score(reviews, marks);
   const counts = reviewCounts();
@@ -524,9 +444,10 @@ function report() {
     '# DorkForge manual review',
     domain,
     'Reviewed ' + s.reviewed + ' / ' + reviews.length,
-    'Provisional grade ' +
+    'Review grade ' +
       s.grade +
-      (s.reviewed ? ' (' + s.value + '/100)' : ''),
+      (s.reviewed ? ' (' + s.value + '/100)' : '') +
+      (s.reviewed < reviews.length ? ' · provisional' : ''),
     '',
     'Issues found ' +
       counts.found +
@@ -563,6 +484,67 @@ function download(blob: Blob, name: string) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
+el('save-review').onclick = () =>
+  download(
+    new Blob([JSON.stringify({ version: 1, marks }, null, 2)], {
+      type: 'application/json',
+    }),
+    'dorkforge-review.json',
+  );
+const fileInput = el<HTMLInputElement>('review-file');
+el('load-review').onclick = () => fileInput.click();
+fileInput.onchange = async () => {
+  const file = fileInput.files?.[0];
+  fileInput.value = '';
+  if (!file || !domain) return;
+  if (file.size > 1_000_000) {
+    el('review-file-info').textContent =
+      'Choose a DorkForge review file under 1 MB.';
+    return;
+  }
+  const scope = domain;
+  try {
+    const saved = JSON.parse(await file.text());
+    if (
+      saved?.version !== 1 ||
+      !saved.marks ||
+      typeof saved.marks !== 'object' ||
+      Array.isArray(saved.marks)
+    )
+      throw Error();
+    if (scope !== domain) {
+      el('review-file-info').textContent =
+        'The review domain changed. Choose the file again.';
+      return;
+    }
+    let restored = 0;
+    for (const row of reviews) {
+      const entry = saved.marks[row.id];
+      if (
+        !entry ||
+        !statuses.includes(entry.status) ||
+        typeof entry.note !== 'string'
+      )
+        continue;
+      let evidence = '';
+      if (typeof entry.evidence === 'string') {
+        try {
+          evidence = normalizeEvidence(entry.evidence, scope);
+        } catch {
+          /* Keep evidence scoped to this review. */
+        }
+      }
+      saveMark(row.id, { status: entry.status, note: entry.note, evidence });
+      restored++;
+    }
+    render();
+    el('review-file-info').textContent =
+      restored + ' dorks restored. Evidence from other domains was excluded.';
+  } catch {
+    el('review-file-info').textContent =
+      'Could not load this file. Use a DorkForge review export.';
+  }
+};
 el('md').onclick = () =>
   download(
     new Blob([report()], { type: 'text/markdown' }),

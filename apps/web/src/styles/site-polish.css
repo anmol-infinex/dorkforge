@@ -1,0 +1,170 @@
+:root {
+  --disp: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --body-font: 'Inter Variable', system-ui, sans-serif;
+  --electric: #3b8cff;
+}
+:root:not([data-theme='light']) {
+  --bg: #060b14;
+  --p: #0a1220;
+  --p2: #0f1b30;
+  --ln: #15294a;
+  --lh: #345586;
+  --bl: #3b8cff;
+  --bls: #a2c7ff;
+  --gr: #34e39a;
+  --tx: #e2edfc;
+  --t1: #a5b7d0;
+  --t2: #a0b2cb;
+}
+.site-nav .logo > span {
+  font-family: var(--disp);
+}
+.site-nav .nav-links a {
+  font: 500 13px var(--body-font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.site-nav .nav-cta {
+  background: transparent;
+  color: var(--bls);
+  padding-inline: 2px;
+}
+.site-nav .nav-cta:hover {
+  background: transparent;
+  color: var(--tx);
+  text-decoration: underline;
+}
+body button,
+body select,
+body .box,
+body .site-nav #theme,
+body .hero #motion,
+body .search-preview,
+body .foreshore-glass,
+body .coverage-bar {
+  border-radius: 4px;
+}
+
+.hero {
+  min-height: min(695px, 84svh);
+  padding-bottom: 56px;
+}
+.hero h1 {
+  font: 700 clamp(40px, 7vw, 96px)/0.95 var(--disp);
+  letter-spacing: -0.057em;
+  text-shadow: none;
+}
+.hero h1 em {
+  color: var(--bls);
+  text-shadow: none;
+}
+.hero .eyebrow {
+  color: var(--bls);
+  font: 600 13px var(--body-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.hero .eyebrow span {
+  background: var(--bl);
+  box-shadow: none;
+}
+.hero .sub {
+  font-size: clamp(16px, 2.1vw, 19px);
+}
+.hero .cmd,
+.hero .cmd button,
+.hero .hero-secondary,
+.builder-open {
+  border-radius: 4px;
+  box-shadow: none;
+}
+.hero .cmd button {
+  background: #34e39a;
+  color: #052717;
+}
+.hero .cmd button:hover {
+  background: #8bf2c4;
+}
+#builder .builder-open {
+  background: #34e39a;
+  color: #052717;
+}
+#builder .builder-open:hover {
+  background: #8bf2c4;
+}
+.hero-backdrop img {
+  opacity: 0.22;
+}
+.hero-shader {
+  opacity: 0.4;
+}
+.foreshore-section,
+#guide,
+#builder {
+  padding-top: 64px;
+}
+.foreshore-section {
+  min-height: auto;
+}
+.foreshore-glass,
+.box,
+.search-preview {
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.section-intro h2 {
+  font: 700 clamp(32px, 5vw, 60px)/1 var(--disp);
+}
+.section-intro > p {
+  font-size: 16px;
+}
+.stat-surface strong {
+  font-size: clamp(42px, 6vw, 72px);
+}
+.scroll-dots a[aria-current]::before {
+  box-shadow: none;
+}
+#builder :where(button, input, select, summary, a):focus-visible {
+  outline: 2px solid var(--bl);
+  outline-offset: 3px;
+}
+#review-file-info {
+  margin: 0;
+  font-size: 13px;
+  color: var(--library-muted);
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  left: 8px;
+  padding: 8px;
+  color: var(--tx);
+  background: var(--bg);
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+@media (max-width: 760px) {
+  .hero {
+    min-height: min(550px, 75svh);
+  }
+  .hero h1 {
+    font-size: clamp(38px, 12vw, 68px);
+  }
+  .foreshore-section,
+  #guide,
+  #builder {
+    padding-top: 45px;
+  }
+  #library .review-overview {
+    gap: 6px;
+  }
+}
+@media print {
+  .skip-link {
+    display: none;
+  }
+}

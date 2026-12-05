@@ -19,9 +19,29 @@ test('reviews, filters, persists, isolates domains and exports', async ({
   await page
     .getByLabel('Notes for Product recall instructions')
     .fill('Compare the current guide');
+  const save = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save review file' }).click();
+  const stream = await (await save).createReadStream();
+  const parts: Buffer[] = [];
+  for await (const chunk of stream!) parts.push(Buffer.from(chunk));
+  const reviewFile = Buffer.concat(parts);
+  expect(reviewFile.toString()).not.toContain('example.com');
+  expect(
+    await page.evaluate(() =>
+      Object.keys(localStorage).filter((key) => key.startsWith('df:')),
+    ),
+  ).toEqual([]);
   await page.reload();
   await domain.fill('example.com');
   await start.click();
+  await expect(status).toHaveValue('unchecked');
+  await page
+    .locator('#review-file')
+    .setInputFiles({
+      name: 'dorkforge-review.json',
+      mimeType: 'application/json',
+      buffer: reviewFile,
+    });
   await expect(status).toHaveValue('found');
   await page.getByLabel('Category', { exact: true }).selectOption('Safety');
   await expect(page.locator('article')).toHaveCount(3);
@@ -86,7 +106,7 @@ test('open next, switch engine, export real files and print current notes', asyn
   await row.locator('summary').click();
   await row.locator('textarea').fill('Replace old guide');
   await row.locator('select').selectOption('found');
-  await expect(row.locator('code')).toContainText('site:example.com');
+  await expect(row.locator('.dork-body > code')).toContainText('site:example.com');
   for (const [name, ext] of [
     ['Markdown', 'md'],
     ['Score card', 'png'],
@@ -108,7 +128,7 @@ test('open next, switch engine, export real files and print current notes', asyn
   expect(errors).toEqual([]);
 });
 
-test('shares marks across tabs without losing edits and prints from browser menu', async ({
+test('opens a new tab without sharing the original review and prints current notes', async ({
   page,
   context,
 }) => {
@@ -117,34 +137,40 @@ test('shares marks across tabs without losing edits and prints from browser menu
     await tab.goto('/');
     await tab.getByLabel('Domain to review').fill('example.org');
     await tab.getByRole('button', { name: 'Start review' }).click();
-    await expect(
-      tab.getByRole('link', { name: 'Open in Google', exact: true }).first(),
-    ).toHaveAttribute('href', /q=site%3Aexample.org\+/);
   }
   const first = page.locator('article').first();
   await first.locator('summary').click();
-  await first.locator('textarea').fill('Owner confirmed');
-  await other.locator('article select').first().selectOption('clean');
-  await expect(first.locator('select')).toHaveValue('clean');
-  await expect(first.locator('textarea')).toHaveValue('Owner confirmed');
+  await first.locator('textarea').fill('Compared the active guide');
+  await first.locator('select').selectOption('clean');
+  await expect(other.locator('article select').first()).toHaveValue(
+    'unchecked',
+  );
   const pdf = await page.pdf();
   expect(pdf.subarray(0, 4).toString()).toBe('%PDF');
-  await expect(page.locator('#report')).toContainText('Owner confirmed');
-});
-test('review remains usable when secure browser storage is unavailable', async ({
-  page,
-}) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(crypto, 'subtle', { value: undefined }),
+  await expect(page.locator('#report')).toContainText(
+    'Compared the active guide',
   );
-  await page.goto('/');
-  await page.getByLabel('Domain to review').fill('example.com');
-  await page.getByRole('button', { name: 'Start review' }).click();
-  await expect(page.getByRole('status')).toContainText('temporary');
-  await page.locator('article select').first().selectOption('found');
-  await expect(page.locator('#progress')).toHaveText('1 / 25 reviewed');
 });
 
+test('starts a review and focuses the filter using the keyboard', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByRole('link', { name: 'Skip to main content' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#main')).toBeFocused();
+  await page.keyboard.press('Tab');
+  const domain = page.getByLabel('Domain to review');
+  await expect(domain).toBeFocused();
+  await page.keyboard.type('example.com');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#library-title')).toBeFocused();
+  await page.keyboard.press('/');
+  await expect(page.getByLabel('Filter', { exact: true })).toBeFocused();
+});
 test('account recovery displays and opens the same unquoted Google query', async ({
   page,
   context,
@@ -161,7 +187,7 @@ test('account recovery displays and opens the same unquoted Google query', async
   await expect(row.locator('code')).toBeVisible();
   await expect(row.locator('code')).toHaveText(expected);
   const popup = page.waitForEvent('popup');
-  await row.getByRole('link', { name: 'Open in Google' }).click();
+  await row.getByRole('link', { name: /Open in Google/ }).click();
   const result = await popup;
   await result.waitForLoadState();
   expect(new URL(result.url()).searchParams.get('q')).toBe(expected);
@@ -187,7 +213,7 @@ test('refines and copies a query, then records no relevant result separately', a
   await page.getByRole('button', { name: 'DuckDuckGo', exact: true }).click();
   const url = new URL(
     (await row
-      .getByRole('link', { name: 'Open in DuckDuckGo' })
+      .getByRole('link', { name: /Open in DuckDuckGo/ })
       .getAttribute('href'))!,
   );
   expect(url.hostname).toBe('duckduckgo.com');
@@ -204,9 +230,7 @@ test('refines and copies a query, then records no relevant result separately', a
     '0 / 25 reviewed · 1 with no relevant result',
   );
   await expect(page.locator('#grade')).toHaveText('–');
-  await page.reload();
-  await page.getByLabel('Domain to review').fill('paruluniversity.ac.in');
-  await page.getByRole('button', { name: 'Start review' }).click();
+  await page.getByRole('button', { name: 'Load dorks' }).click();
   await expect(
     page.getByLabel('Status for Accessibility help pages'),
   ).toHaveValue('no-match');
@@ -306,10 +330,7 @@ test('records scoped evidence, follows status filters and exports findings first
   await expect(
     row.getByRole('link', { name: 'Open saved evidence' }),
   ).toHaveAttribute('href', url);
-  await page.reload();
   await start();
-  await filter.click();
-  await row.locator('summary').click();
   await expect(field).toHaveValue(url);
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Markdown', exact: true }).click();

@@ -177,6 +177,21 @@ const risks = [
         Clear filters
       </button>
     </div>
+    <div class="library-actions review-file-tools">
+      <button id="save-review" type="button" disabled>
+        Save review file
+      </button>
+      <button id="load-review" type="button" disabled>
+        Load review file
+      </button>
+      <input
+        id="review-file"
+        type="file"
+        accept=".json,application/json"
+        hidden
+      />
+      <p id="review-file-info" aria-live="polite"></p>
+    </div>
     <p id="list-info" aria-live="polite"></p>
     <div class="dork-columns" aria-hidden="true">
       <span>Risk / ID</span>
