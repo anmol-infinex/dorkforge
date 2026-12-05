@@ -14,6 +14,7 @@ const risks = [
 ---
 
 <section id="library" class="run" aria-labelledby="library-title">
+  <div class="library-backdrop" aria-hidden="true"></div>
   <div class="library-intro">
     <div>
       <h2 id="library-title" tabindex="-1">
@@ -200,3 +201,57 @@ const risks = [
     </div>
   </div>
 </section>
+
+<style>
+  #library {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .library-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    perspective: 440px;
+  }
+
+  .library-backdrop::before {
+    content: '';
+    position: absolute;
+    top: -125px;
+    left: -50%;
+    width: 200%;
+    height: 520px;
+    background-image:
+      linear-gradient(to right, var(--bl) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bl) 1px, transparent 1px);
+    background-size: 44px 44px;
+    opacity: 0.27;
+    mask-image: linear-gradient(transparent, black 30%, black 65%, transparent);
+    transform: rotateX(58deg);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .library-backdrop::before {
+      animation: library-grid-travel 3s linear infinite;
+    }
+  }
+
+  :global(body:has(#motion[aria-pressed='true'])) .library-backdrop::before {
+    animation-play-state: paused;
+  }
+
+  @keyframes library-grid-travel {
+    to {
+      transform: rotateX(58deg) translateY(44px);
+    }
+  }
+
+  @media print {
+    .library-backdrop {
+      display: none;
+    }
+  }
+</style>
