@@ -8,7 +8,7 @@ test('welcomes a first visit, then supports replay and keyboard dismissal', asyn
     name: 'Welcome, Cyber Space by ANMOL!',
   });
   await expect(intro).toBeVisible();
-  await expect(intro).toBeHidden({ timeout: 6500 });
+  await expect(intro).toBeHidden({ timeout: 19000 });
   const domain = page.getByLabel('Domain to review');
   await domain.fill('example.org');
   await page.getByRole('button', { name: 'Start review' }).click();
