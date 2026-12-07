@@ -23,12 +23,12 @@ export async function mountEarth(canvas: HTMLCanvasElement) {
     beacon: number;
   }[] = [];
   const colors = [
-    '#e89eff',
-    '#d16bff',
-    '#796ee4',
-    '#ffbafa',
-    '#a8edff',
-    '#ff70d5',
+    '#41ff96',
+    '#00de77',
+    '#2387ff',
+    '#aaffba',
+    '#80d8ff',
+    '#26b3ff',
   ];
   for (let i = 0; i < 40000; i++) {
     const y = random() * 2 - 1,
@@ -62,7 +62,7 @@ export async function mountEarth(canvas: HTMLCanvasElement) {
     ctx.clearRect(0, 0, 820, 820);
     for (const star of stars) {
       ctx.globalAlpha = 0.55 + 0.35 * Math.sin(time + star.phase);
-      ctx.fillStyle = star.r > 1.4 ? '#dda5ff' : '#84bfff';
+      ctx.fillStyle = star.r > 1.4 ? '#58ffa4' : '#84bfff';
       ctx.fillRect(star.x, star.y, star.r, star.r);
     }
     ctx.globalAlpha = 1;
@@ -72,16 +72,16 @@ export async function mountEarth(canvas: HTMLCanvasElement) {
     const halo = ctx.createRadialGradient(cx, cy, 292, cx, cy, 348);
     halo.addColorStop(0, '#67dff777');
     halo.addColorStop(0.18, '#6ec7ff79');
-    halo.addColorStop(0.47, '#6a5cfa29');
-    halo.addColorStop(1, '#43207b00');
+    halo.addColorStop(0.47, '#007af529');
+    halo.addColorStop(1, '#00376500');
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, 820, 820);
     const sea = ctx.createRadialGradient(360, 463, 92, cx, cy, radius);
-    sea.addColorStop(0, '#08091e');
-    sea.addColorStop(0.72, '#11122f');
-    sea.addColorStop(0.94, '#213557');
-    sea.addColorStop(0.986, '#4c8caa');
-    sea.addColorStop(1, '#a9fffe');
+    sea.addColorStop(0, '#000305');
+    sea.addColorStop(0.72, '#041019');
+    sea.addColorStop(0.94, '#063650');
+    sea.addColorStop(0.986, '#1379bc');
+    sea.addColorStop(1, '#9addff');
     ctx.fillStyle = sea;
     ctx.beginPath();
     ctx.arc(cx, cy, radius, 0, 2 * Math.PI);
@@ -149,7 +149,7 @@ export async function mountEarth(canvas: HTMLCanvasElement) {
         u = 1 - t;
       const px = u * u * a[0] + 2 * u * t * mx + t * t * b[0],
         py = u * u * a[1] + 2 * u * t * my + t * t * b[1];
-      ctx.fillStyle = '#b9ffff';
+      ctx.fillStyle = '#71ffae';
       ctx.globalAlpha = 1;
       ctx.beginPath();
       ctx.arc(px, py, 2.2, 0, 2 * Math.PI);

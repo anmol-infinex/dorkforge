@@ -66,7 +66,7 @@
 }
 .hero .cmd button,
 #builder .builder-open {
-  background: #aff4cc;
+  background: #51fa87;
   color: #112a20;
   border-radius: 6px;
 }
@@ -242,7 +242,7 @@ body {
 .hero .cmd button,
 #builder .builder-open {
   border-radius: 1px;
-  background: #7cf7e4;
+  background: #51fa87;
   color: #062720;
 }
 .hero .hero-utilities {
@@ -401,15 +401,15 @@ body {
 }
 /* Full-bleed signal globe */
 :root:not([data-theme='light']) {
-  --bg: #070818;
-  --p: #101024;
-  --p2: #171530;
-  --ln: #302641;
-  --lh: #5d4775;
-  --bl: #9be8fb;
-  --bls: #c5adff;
-  --tx: #f1f2ff;
-  --t1: #c2bfd3;
+  --bg: #000000;
+  --p: #050a0d;
+  --p2: #07131a;
+  --ln: #133141;
+  --lh: #255775;
+  --bl: #42a5ff;
+  --bls: #70fba0;
+  --tx: #effbf4;
+  --t1: #b0c6c8;
 }
 .hero {
   position: relative;
@@ -425,15 +425,15 @@ body {
   z-index: -3;
   inset: 0 calc(50% - 50vw);
   background:
-    radial-gradient(ellipse at 82% 56%, #36215b70, transparent 53%),
-    linear-gradient(110deg, #080916, #08091b 64%, #10102b);
+    radial-gradient(ellipse at 82% 56%, #004c8535, transparent 53%),
+    linear-gradient(110deg, #000000, #000000 64%, #010709);
 }
 .hero .hero-copy,
 .hero .hero-utilities {
   z-index: 2;
 }
 .hero .hero-copy {
-  text-shadow: 0 2px 14px #080916;
+  text-shadow: 0 2px 14px #000000;
 }
 .hero h1 {
   font-size: clamp(62px, 6.9vw, 110px);
@@ -442,45 +442,45 @@ body {
   line-height: 0.97;
 }
 .hero h1 em {
-  background: linear-gradient(100deg, #a1f6fb, #bda6ff 58%, #f2a9ed);
+  background: linear-gradient(100deg, #40ff87, #28e5ac 58%, #43a0ff);
   color: transparent;
   background-clip: text;
   text-shadow: none;
 }
 .hero .eyebrow {
-  color: #a4e9ff;
+  color: #62ff99;
 }
 .hero .sub,
 .hero #hint {
-  color: #c4c3d5;
+  color: #b5cac5;
 }
 .hero .sub strong,
 .hero .hero-secondary {
-  color: #e5d8ff;
+  color: #88cdff;
 }
 .hero .cmd {
   padding-left: 14px;
   background: #121024ed;
-  border: 1px solid #736289;
+  border: 1px solid #205b83;
   border-radius: 5px;
   box-shadow: 0 6px 30px #06051466;
 }
 .hero .shell-prompt {
   font: 700 16px var(--mono);
-  color: #91efe6;
+  color: #44ff8e;
 }
 .hero .cmd input {
-  color: #f0eaff;
+  color: #e6ffef;
   min-width: 0;
   background: transparent;
 }
 .hero .cmd button {
-  background: #afdff7;
-  color: #101127;
+  background: #51fa87;
+  color: #04130a;
   border-radius: 3px;
 }
 .hero .cmd button:hover {
-  background: #dcbeff;
+  background: #98ffb6;
 }
 .planet-window {
   position: absolute;

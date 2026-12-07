@@ -51,10 +51,10 @@ export function mountArchive(viewport: HTMLElement) {
   stack.setParent(scene);
   const geometry = new Box(gl);
   const hues = [
-    [0.47, 0.34, 0.98],
-    [0.48, 0.48, 1],
-    [0.28, 0.78, 0.94],
-    [0.52, 0.96, 1],
+    [0.07, 0.34, 1],
+    [0.05, 0.65, 1],
+    [0.04, 0.9, 0.57],
+    [0.24, 1, 0.42],
   ];
   const plates = hues.map((tint, index) => {
     const program = new Program(gl, {
@@ -130,6 +130,10 @@ export function mountArchive(viewport: HTMLElement) {
       '[aria-pressed="true"]',
     )?.dataset.risk;
     plates.forEach((plate, index) => {
+      plate.program.uniforms.tint.value =
+        selected === 'critical' && risks[index] === selected
+          ? [1, 0.18, 0.24]
+          : hues[index];
       plate.program.uniforms.brightness.value = selected
         ? selected === risks[index]
           ? 1.7
