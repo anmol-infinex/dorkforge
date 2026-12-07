@@ -8,29 +8,17 @@ const video = document.querySelector<HTMLVideoElement>('#cyber-search-video')!;
 let paused = preference.matches;
 let videoVisible = false;
 const pauseBackdrop = mountHudBackdrop(hero, backdrop, paused);
-let pauseShader: ReturnType<
-  typeof import('./foreshore-shader').mountForeshoreShader
->;
-let shaderStarted = false;
-async function prepareShader() {
-  if (shaderStarted || paused) return;
-  shaderStarted = true;
-  const { mountForeshoreShader } = await import('./foreshore-shader');
-  if (paused) {
-    shaderStarted = false;
-    return;
-  }
-  pauseShader = mountForeshoreShader(
-    document.querySelector<HTMLCanvasElement>('#hero-shader')!,
-  );
-}
-hero.addEventListener(
-  'pointermove',
-  (event) => {
-    if (event.pointerType === 'mouse') void prepareShader();
-  },
-  { passive: true },
-);
+let setOrbitPaused: ((value: boolean) => void) | undefined;
+import('./orbit')
+  .then(({ mountOrbit }) => {
+    setOrbitPaused = mountOrbit(
+      document.querySelector<HTMLCanvasElement>('#orbit-canvas')!,
+      paused,
+    );
+  })
+  .catch(() => {
+    /* The prerendered sculpture is visible until WebGL starts. */
+  });
 
 function syncVideo() {
   if (paused || !videoVisible || document.hidden) video.pause();
@@ -42,7 +30,7 @@ function updateMotion(value: boolean) {
   motion.textContent = value ? 'Resume motion' : 'Pause motion';
   motion.setAttribute('aria-pressed', String(value));
   pauseBackdrop(value);
-  pauseShader?.(value);
+  setOrbitPaused?.(value);
   syncVideo();
 }
 
@@ -50,7 +38,6 @@ motion.hidden = false;
 updateMotion(paused);
 motion.addEventListener('click', () => {
   updateMotion(!paused);
-  if (!paused) void prepareShader();
 });
 preference.addEventListener('change', (event) => updateMotion(event.matches));
 video.addEventListener('error', () => {
