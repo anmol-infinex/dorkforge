@@ -1,5 +1,6 @@
 ---
 import ReviewLibrary from '../components/ReviewLibrary.astro';
+import WelcomeIntro from '../components/WelcomeIntro.astro';
 import Briefing from '../components/Briefing.astro';
 import Workflow from '../components/Workflow.astro';
 import SearchBuilder from '../components/SearchBuilder.astro';
@@ -25,6 +26,7 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
     />
   </head>
   <body>
+    <WelcomeIntro />
     <a class="skip-link" href="#main">
       Skip to main content
     </a>
@@ -168,11 +170,13 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
           <a href="#guide">How it works</a>
         </div>
         <div class="footer-credit">
+          <button id="replay-intro" type="button" hidden>Replay intro</button>
           <a href="#top">Back to top ↑</a>
         </div>
       </footer>
     </div>
     <script>
+      import '../welcome-intro';
       import '../review-bootstrap';
       import '../url-check';
       import '../foreshore-motion';
