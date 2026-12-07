@@ -399,3 +399,152 @@ body {
     }
   }
 }
+/* Full-bleed signal globe */
+:root:not([data-theme='light']) {
+  --bg: #070818;
+  --p: #101024;
+  --p2: #171530;
+  --ln: #302641;
+  --lh: #5d4775;
+  --bl: #9be8fb;
+  --bls: #c5adff;
+  --tx: #f1f2ff;
+  --t1: #c2bfd3;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr);
+  min-height: clamp(560px, 80svh, 800px);
+  padding: 72px 0;
+  column-gap: 0;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -3;
+  inset: 0 calc(50% - 50vw);
+  background:
+    radial-gradient(ellipse at 82% 56%, #36215b70, transparent 53%),
+    linear-gradient(110deg, #080916, #08091b 64%, #10102b);
+}
+.hero .hero-copy,
+.hero .hero-utilities {
+  z-index: 2;
+}
+.hero .hero-copy {
+  text-shadow: 0 2px 14px #080916;
+}
+.hero h1 {
+  font-size: clamp(62px, 6.9vw, 110px);
+  font-weight: 600;
+  color: #f1f6ff;
+  line-height: 0.97;
+}
+.hero h1 em {
+  background: linear-gradient(100deg, #a1f6fb, #bda6ff 58%, #f2a9ed);
+  color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+.hero .eyebrow {
+  color: #a4e9ff;
+}
+.hero .sub,
+.hero #hint {
+  color: #c4c3d5;
+}
+.hero .sub strong,
+.hero .hero-secondary {
+  color: #e5d8ff;
+}
+.hero .cmd {
+  padding-left: 14px;
+  background: #121024ed;
+  border: 1px solid #736289;
+  border-radius: 5px;
+  box-shadow: 0 6px 30px #06051466;
+}
+.hero .shell-prompt {
+  font: 700 16px var(--mono);
+  color: #91efe6;
+}
+.hero .cmd input {
+  color: #f0eaff;
+  min-width: 0;
+  background: transparent;
+}
+.hero .cmd button {
+  background: #afdff7;
+  color: #101127;
+  border-radius: 3px;
+}
+.hero .cmd button:hover {
+  background: #dcbeff;
+}
+.planet-window {
+  position: absolute;
+  pointer-events: none;
+  inset: -4% calc(50% - 50vw) -2% 32%;
+  overflow: clip;
+  z-index: -1;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+.planet-camera {
+  position: relative;
+  width: min(68vw, 930px);
+  aspect-ratio: 1;
+  right: -5%;
+  isolation: isolate;
+}
+.planet-camera img,
+.planet-camera canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.planet-camera.rendered img {
+  visibility: hidden;
+}
+.hero-backdrop {
+  opacity: 0.06;
+}
+:root[data-theme='light'] .hero h1 {
+  color: #f1f6ff;
+}
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 30px 0 52px;
+    min-height: 0;
+  }
+  .hero .hero-copy {
+    grid-row: 1;
+  }
+  .hero h1 {
+    font-size: clamp(54px, 13vw, 78px);
+  }
+  .hero .hero-utilities {
+    grid-row: 2;
+    margin-bottom: 0;
+  }
+  .planet-window {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 3;
+    width: 100%;
+    height: clamp(235px, 66vw, 340px);
+    margin-top: 8px;
+    justify-items: center;
+  }
+  .planet-camera {
+    width: 110%;
+    right: auto;
+    max-width: 540px;
+  }
+}

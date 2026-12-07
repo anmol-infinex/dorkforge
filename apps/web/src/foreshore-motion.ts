@@ -8,16 +8,23 @@ const video = document.querySelector<HTMLVideoElement>('#cyber-search-video')!;
 let paused = preference.matches;
 let videoVisible = false;
 const pauseBackdrop = mountHudBackdrop(hero, backdrop, paused);
-const map = hero.querySelector<HTMLElement>('.scope-map')!;
-const field = hero.querySelector<HTMLElement>('.scope-window')!;
+const camera = hero.querySelector<HTMLElement>('.planet-camera')!;
+let setPlanetPaused: ((value: boolean) => void) | undefined;
+import('./signal-earth')
+  .then(async ({ mountEarth }) => {
+    setPlanetPaused = await mountEarth(hero.querySelector('canvas')!);
+    setPlanetPaused(paused);
+  })
+  .catch(() => {
+    /* Keep the local poster if the texture cannot be loaded. */
+  });
 function scrubScene() {
   if (paused || document.hidden) return;
   const progress = Math.min(
     1,
     Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight),
   );
-  map.style.transform = `translateY(${-24 * progress}px) scale(${1 + 0.28 * progress}) rotate(${-12 * progress}deg)`;
-  field.style.setProperty('--trace', String(0.72 - 0.72 * progress));
+  camera.style.transform = `translateY(${-36 * progress}px) scale(${1 + 0.24 * progress}) rotate(${-8 * progress}deg)`;
 }
 
 function syncVideo() {
@@ -30,6 +37,7 @@ function updateMotion(value: boolean) {
   motion.textContent = value ? 'Resume motion' : 'Pause motion';
   motion.setAttribute('aria-pressed', String(value));
   pauseBackdrop(value);
+  setPlanetPaused?.(value);
   document.documentElement.dataset.motion = value ? 'paused' : 'running';
   scrubScene();
   syncVideo();
