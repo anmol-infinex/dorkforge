@@ -8,17 +8,17 @@ const video = document.querySelector<HTMLVideoElement>('#cyber-search-video')!;
 let paused = preference.matches;
 let videoVisible = false;
 const pauseBackdrop = mountHudBackdrop(hero, backdrop, paused);
-let setOrbitPaused: ((value: boolean) => void) | undefined;
-import('./orbit')
-  .then(({ mountOrbit }) => {
-    setOrbitPaused = mountOrbit(
-      document.querySelector<HTMLCanvasElement>('#orbit-canvas')!,
-      paused,
-    );
-  })
-  .catch(() => {
-    /* The prerendered sculpture is visible until WebGL starts. */
-  });
+const map = hero.querySelector<HTMLElement>('.scope-map')!;
+const field = hero.querySelector<HTMLElement>('.scope-window')!;
+function scrubScene() {
+  if (paused || document.hidden) return;
+  const progress = Math.min(
+    1,
+    Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight),
+  );
+  map.style.transform = `translateY(${-24 * progress}px) scale(${1 + 0.28 * progress}) rotate(${-12 * progress}deg)`;
+  field.style.setProperty('--trace', String(0.72 - 0.72 * progress));
+}
 
 function syncVideo() {
   if (paused || !videoVisible || document.hidden) video.pause();
@@ -30,7 +30,8 @@ function updateMotion(value: boolean) {
   motion.textContent = value ? 'Resume motion' : 'Pause motion';
   motion.setAttribute('aria-pressed', String(value));
   pauseBackdrop(value);
-  setOrbitPaused?.(value);
+  document.documentElement.dataset.motion = value ? 'paused' : 'running';
+  scrubScene();
   syncVideo();
 }
 
@@ -57,6 +58,7 @@ let frame = 0;
 
 function updateDots() {
   frame = 0;
+  scrubScene();
   const line = innerHeight * 0.43;
   let current = 0;
   sections.forEach((section, index) => {

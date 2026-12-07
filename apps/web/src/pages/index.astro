@@ -84,21 +84,83 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
               </picture>
             </div>
           </div>
-          <div class="orbit-stage" aria-hidden="true">
-            <div class="orbit-grid"></div>
-            <img class="orbit-still" src="/assets/orbit.webp" alt="" width="640" height="640" />
-            <canvas id="orbit-canvas"></canvas>
-          </div>
+          <figure
+            class="scope-screen"
+            aria-label="Illustrated OSINT radar display"
+          >
+            <figcaption>
+              <span>Geospatial display</span>
+              <span class="sim">Simulation</span>
+            </figcaption>
+            <div class="scope-window" aria-hidden="true">
+              <div class="scope-map">
+                <img src="/assets/atlas.svg" alt="" width="480" height="405" />
+                <svg viewBox="0 0 480 405" class="scope-overlay" fill="none">
+                  <g stroke="#558a92" stroke-width=".7">
+                    <circle cx="240" cy="202" r="173" stroke-dasharray="1 5" />
+                    <circle
+                      cx="240"
+                      cy="202"
+                      r="182"
+                      stroke-dasharray="26 3 1 3"
+                    />
+                    <path d="M35 202h48m314 0h48M240 5v33m0 329v32" />
+                  </g>
+                  <g class="sweep">
+                    <path
+                      d="M240 202l-24-155a157 157 0 0 1 47 0z"
+                      fill="#61f5ed"
+                      opacity=".12"
+                    />
+                    <path d="M240 202l23-155" stroke="#88fbec" opacity=".8" />
+                  </g>
+                  <path
+                    class="signal-path"
+                    d="M141 158Q204 55 270 149T344 229"
+                    stroke="#ffbc63"
+                    stroke-width="2"
+                    pathLength="1"
+                  />
+                  <g stroke="#ffbc63" fill="#07191e">
+                    <circle cx="141" cy="158" r="5" />
+                    <circle cx="270" cy="149" r="5" />
+                    <circle cx="344" cy="229" r="5" />
+                    <path
+                      d="M270 138v-15l35-23h55M344 239v9l18 16h50"
+                      stroke-width=".8"
+                    />
+                  </g>
+                  <g
+                    fill="#f8d9a2"
+                    font-family="monospace"
+                    font-size="9"
+                    letter-spacing="1"
+                  >
+                    <text x="307" y="95">
+                      INDEX
+                    </text>
+                    <text x="364" y="259">
+                      SOURCE
+                    </text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="scope-legend">
+              <span>◎ &nbsp;Public index</span>
+              <span>⌁ &nbsp;Source link</span>
+            </div>
+          </figure>
           <div class="hero-copy">
             <p class="eyebrow">
-              <span></span> Public footprint review
+              <span></span> OSINT research console
             </p>
             <h1 id="hero-title">
-              Map your <em>public footprint.</em>
+              Trace the <em>public signal.</em>
             </h1>
             <p class="sub">
-              See what search engines reveal about your domain.
-              <br class="desktop-break" /> Turn public results into{' '}
+              Find the pages and documents indexed on your domain.
+              <br class="desktop-break" /> Verify the sources and record{' '}
               <strong>documented findings.</strong>
             </p>
             <form id="domain-form" class="cmd" autocomplete="off">
@@ -158,7 +220,6 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
           <a href="#guide">How it works</a>
         </div>
         <div class="footer-credit">
-          
           <a href="#top">Back to top ↑</a>
         </div>
       </footer>
