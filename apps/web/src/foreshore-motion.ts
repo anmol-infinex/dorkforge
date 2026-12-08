@@ -8,29 +8,24 @@ const video = document.querySelector<HTMLVideoElement>('#cyber-search-video')!;
 let paused = preference.matches;
 let videoVisible = false;
 const pauseBackdrop = mountHudBackdrop(hero, backdrop, paused);
-let pauseShader: ReturnType<
-  typeof import('./foreshore-shader').mountForeshoreShader
->;
-let shaderStarted = false;
-async function prepareShader() {
-  if (shaderStarted || paused) return;
-  shaderStarted = true;
-  const { mountForeshoreShader } = await import('./foreshore-shader');
-  if (paused) {
-    shaderStarted = false;
-    return;
-  }
-  pauseShader = mountForeshoreShader(
-    document.querySelector<HTMLCanvasElement>('#hero-shader')!,
+const camera = hero.querySelector<HTMLElement>('.planet-camera')!;
+let setPlanetPaused: ((value: boolean) => void) | undefined;
+import('./signal-earth')
+  .then(async ({ mountEarth }) => {
+    setPlanetPaused = await mountEarth(hero.querySelector('canvas')!);
+    setPlanetPaused(paused);
+  })
+  .catch(() => {
+    /* Keep the local poster if the texture cannot be loaded. */
+  });
+function scrubScene() {
+  if (paused || document.hidden) return;
+  const progress = Math.min(
+    1,
+    Math.max(0, -hero.getBoundingClientRect().top / hero.offsetHeight),
   );
+  camera.style.transform = `translateY(${-36 * progress}px) scale(${1 + 0.24 * progress}) rotate(${-8 * progress}deg)`;
 }
-hero.addEventListener(
-  'pointermove',
-  (event) => {
-    if (event.pointerType === 'mouse') void prepareShader();
-  },
-  { passive: true },
-);
 
 function syncVideo() {
   if (paused || !videoVisible || document.hidden) video.pause();
@@ -42,7 +37,9 @@ function updateMotion(value: boolean) {
   motion.textContent = value ? 'Resume motion' : 'Pause motion';
   motion.setAttribute('aria-pressed', String(value));
   pauseBackdrop(value);
-  pauseShader?.(value);
+  setPlanetPaused?.(value);
+  document.documentElement.dataset.motion = value ? 'paused' : 'running';
+  scrubScene();
   syncVideo();
 }
 
@@ -50,7 +47,6 @@ motion.hidden = false;
 updateMotion(paused);
 motion.addEventListener('click', () => {
   updateMotion(!paused);
-  if (!paused) void prepareShader();
 });
 preference.addEventListener('change', (event) => updateMotion(event.matches));
 video.addEventListener('error', () => {
@@ -70,6 +66,7 @@ let frame = 0;
 
 function updateDots() {
   frame = 0;
+  scrubScene();
   const line = innerHeight * 0.43;
   let current = 0;
   sections.forEach((section, index) => {

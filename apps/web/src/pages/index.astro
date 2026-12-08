@@ -1,5 +1,6 @@
 ---
 import ReviewLibrary from '../components/ReviewLibrary.astro';
+import WelcomeIntro from '../components/WelcomeIntro.astro';
 import Briefing from '../components/Briefing.astro';
 import Workflow from '../components/Workflow.astro';
 import SearchBuilder from '../components/SearchBuilder.astro';
@@ -9,6 +10,7 @@ import '../styles/home-fonts.css';
 import '../styles/app.css';
 import '../styles/foreshore.css';
 import '../styles/site-polish.css';
+import '../styles/orbit.css';
 const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
 ---
 
@@ -24,6 +26,7 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
     />
   </head>
   <body>
+    <WelcomeIntro />
     <a class="skip-link" href="#main">
       Skip to main content
     </a>
@@ -83,24 +86,34 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
               </picture>
             </div>
           </div>
-          <canvas
-            class="hero-shader"
-            id="hero-shader"
-            aria-hidden="true"
-          ></canvas>
+          <div class="planet-window" aria-hidden="true">
+            <div class="planet-camera">
+              <img
+                src="/assets/signal-earth.webp"
+                width="820"
+                height="820"
+                alt=""
+              />
+              <canvas id="signal-earth"></canvas>
+            </div>
+          </div>
           <div class="hero-copy">
             <p class="eyebrow">
-              <span></span> Public footprint review
+              <span></span> Open-source intelligence
             </p>
             <h1 id="hero-title">
-              See what’s <em>public.</em>
+              Follow the <em>digital trail.</em>
             </h1>
             <p class="sub">
-              Find indexed pages on your domain.
-              <br class="desktop-break" /> Turn useful results into{' '}
-              <strong>documented findings.</strong>
+              Search your domain’s public footprint.
+              <br class="desktop-break" /> Trace indexed documents back to their
+              source and
+              <strong>save the evidence.</strong>
             </p>
             <form id="domain-form" class="cmd" autocomplete="off">
+              <span class="shell-prompt" aria-hidden="true">
+                &gt;_
+              </span>
               <input
                 id="domain"
                 placeholder="yourdomain.com"
@@ -157,12 +170,13 @@ const localChecker = process.env.DORKFORGE_STATIC_ONLY !== '1';
           <a href="#guide">How it works</a>
         </div>
         <div class="footer-credit">
-          <em>Foreshore design direction</em>
+          <button id="replay-intro" type="button" hidden>Replay intro</button>
           <a href="#top">Back to top ↑</a>
         </div>
       </footer>
     </div>
     <script>
+      import '../welcome-intro';
       import '../review-bootstrap';
       import '../url-check';
       import '../foreshore-motion';

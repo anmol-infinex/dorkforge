@@ -1,5 +1,10 @@
 import { Buffer } from 'node:buffer';
 import { test, expect } from '@playwright/test';
+// These workflows start in the review workspace after the first-visit film.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => sessionStorage.setItem('df-welcome', '1'));
+});
+
 test('reviews, filters, persists, isolates domains and exports', async ({
   page,
 }) => {

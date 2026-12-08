@@ -1,7 +1,6 @@
 ---
 import { categories, reviews } from '../../../../packages/dorks/library';
 import { engines } from '../../../../packages/core';
-import '@fontsource/caveat/latin-600.css';
 import '../styles/library.css';
 
 const risks = [
@@ -14,32 +13,50 @@ const risks = [
 ---
 
 <section id="library" class="run" aria-labelledby="library-title">
-  <div class="library-backdrop" aria-hidden="true"></div>
   <div class="library-intro">
-    <div>
+    <div class="archive-copy">
       <h2 id="library-title" tabindex="-1">
         Review library
       </h2>
-      <p>Open a search, verify what it finds, and record what needs fixing.</p>
-      <p class="library-note">Start with the red ones.</p>
-    </div>
-    <form id="library-domain-form" autocomplete="off">
-      <label for="review-domain">Review domain</label>
-      <div>
-        <input
-          id="review-domain"
-          type="text"
-          inputmode="url"
-          spellcheck="false"
-          required
-          placeholder="example.com"
-        />
-        <button id="apply-domain" type="submit" class="go">
-          Load dorks
-        </button>
+      <p>
+        Choose a public-footprint check, verify its sources, and record your
+        findings.
+      </p>
+      <div class="archive-counts">
+        <span>
+          <b>{reviews.length}</b> checks
+        </span>
+        <span>
+          <b>{categories.length}</b> categories
+        </span>
       </div>
-      <p id="review-domain-error" aria-live="polite"></p>
-    </form>
+      <form id="library-domain-form" autocomplete="off">
+        <label for="review-domain">Review domain</label>
+        <div>
+          <input
+            id="review-domain"
+            type="text"
+            inputmode="url"
+            spellcheck="false"
+            required
+            placeholder="example.com"
+          />
+          <button id="apply-domain" type="submit" class="go">
+            Load dorks
+          </button>
+        </div>
+        <p id="review-domain-error" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="archive-display" aria-hidden="true">
+      <div class="archive-fallback">
+        <i></i>
+        <i></i>
+        <i></i>
+        <i></i>
+      </div>
+      <canvas id="archive-canvas"></canvas>
+    </div>
   </div>
   <aside class="review-rail" aria-label="Review overview">
     <section class="library-panel">
@@ -202,56 +219,17 @@ const risks = [
   </div>
 </section>
 
-<style>
-  #library {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .library-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-    perspective: 440px;
-  }
-
-  .library-backdrop::before {
-    content: '';
-    position: absolute;
-    top: -125px;
-    left: -50%;
-    width: 200%;
-    height: 520px;
-    background-image:
-      linear-gradient(to right, var(--bl) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--bl) 1px, transparent 1px);
-    background-size: 44px 44px;
-    opacity: 0.27;
-    mask-image: linear-gradient(transparent, black 30%, black 65%, transparent);
-    transform: rotateX(58deg);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .library-backdrop::before {
-      animation: library-grid-travel 3s linear infinite;
-    }
-  }
-
-  :global(body:has(#motion[aria-pressed='true'])) .library-backdrop::before {
-    animation-play-state: paused;
-  }
-
-  @keyframes library-grid-travel {
-    to {
-      transform: rotateX(58deg) translateY(44px);
-    }
-  }
-
-  @media print {
-    .library-backdrop {
-      display: none;
-    }
-  }
-</style>
+<script>
+  const viewport = document.querySelector<HTMLElement>('.archive-display')!;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      import('../archive-scene')
+        .then(({ mountArchive }) => mountArchive(viewport))
+        .catch(() => {});
+    },
+    { rootMargin: '140px' },
+  );
+  observer.observe(viewport);
+</script>
