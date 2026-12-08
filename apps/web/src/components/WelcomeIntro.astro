@@ -14,6 +14,9 @@
       data-src="/assets/cyber-space-intro.mp4"
     ></video>
     <div class="film-controls">
+      <button id="film-fullscreen" type="button" hidden>
+        Full screen
+      </button>
       <button id="film-audio" type="button" aria-pressed="false" hidden>
         Sound on
       </button>
@@ -70,6 +73,16 @@
     object-fit: contain;
     opacity: 0;
     background: #000;
+  }
+  @media (orientation: landscape) {
+    video {
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+  .film-stage:fullscreen {
+    width: 100%;
+    height: 100%;
   }
   .film-stage:has(video[data-playing]) video {
     opacity: 1;

@@ -4,6 +4,22 @@ const replay = document.querySelector<HTMLButtonElement>('#replay-intro')!;
 const video = dialog.querySelector<HTMLVideoElement>('video')!;
 const sound = dialog.querySelector<HTMLButtonElement>('#film-audio')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const stage = dialog.querySelector<HTMLElement>('.film-stage')!;
+const fullScreen = dialog.querySelector<HTMLButtonElement>('#film-fullscreen')!;
+fullScreen.hidden = !document.fullscreenEnabled;
+fullScreen.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement === stage) await document.exitFullscreen();
+    else await stage.requestFullscreen();
+  } catch {
+    fullScreen.hidden = true;
+  }
+});
+document.addEventListener('fullscreenchange', () => {
+  const active = document.fullscreenElement === stage;
+  fullScreen.textContent = active ? 'Exit full screen' : 'Full screen';
+  if (active && !dialog.open) void document.exitFullscreen().catch(() => {});
+});
 let timer: number;
 const closeFilm = () => {
   if (dialog.open) dialog.close();
@@ -49,6 +65,8 @@ sound.addEventListener('click', () => {
   sound.textContent = video.muted ? 'Sound on' : 'Mute';
 });
 dialog.addEventListener('close', () => {
+  if (document.fullscreenElement === stage)
+    void document.exitFullscreen().catch(() => {});
   clearTimeout(timer);
   video.pause();
   delete video.dataset.playing;
